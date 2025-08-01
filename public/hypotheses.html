@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Hypotheses testing</title>
+
+<script src="site_libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Fast dermatology</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="make_data.html">Make data</a>
+</li>
+<li>
+  <a href="models_run.html">Run models</a>
+</li>
+<li>
+  <a href="hypotheses.html">Hypotheses testing</a>
+</li>
+<li>
+  <a href="https://https://arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology">
+    <span class="fa fa-gitlab"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Hypotheses testing</h1>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2025-08-01
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>fast-dermatology/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20180706code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20180706)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20180706code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20180706)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Ignored files:
+    Ignored:    .DS_Store
+    Ignored:    .Rhistory
+    Ignored:    .Rproj.user/
+    Ignored:    analysis/.DS_Store
+    Ignored:    output/.DS_Store
+    Ignored:    output/models/.DS_Store
+
+Unstaged changes:
+    Modified:   _workflowr.R
+    Modified:   output/_session_info.txt
+    Modified:   output/data/dat.rds
+    Modified:   output/models/ddm_model_main.txt
+    Modified:   output/models/sdt_model_main.txt
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/hypotheses.Rmd</code>) and HTML
+(<code>public/hypotheses.html</code>) files. If you’ve configured a
+remote Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/hypotheses.html" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+<td>
+uodate website
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/d62f9a6abf923add7c95c01aebfeddfa61ad5911/analysis/hypotheses.Rmd" target="_blank">d62f9a6</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+<td>
+doc: improve
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/b884a988a7ac3b9cf857121fafa424a5b3af1f29/analysis/hypotheses.Rmd" target="_blank">b884a98</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-31
+</td>
+<td>
+update hypotheses.Rmd
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/analysis/hypotheses.Rmd" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/hypotheses.html" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/analysis/hypotheses.Rmd" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/hypotheses.html" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/1649157816f60037c679f0ed2b2342de40a935ba/analysis/hypotheses.Rmd" target="_blank">1649157</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+adjust variable naming for consistency
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/5112bd9182f23b720aeead8768598b9f89f6e225/analysis/hypotheses.Rmd" target="_blank">5112bd9</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+changes mostly for consistency
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/0f4515e8f6a4da4820f2a4f4aab8c9a071dffa6a/analysis/hypotheses.Rmd" target="_blank">0f4515e</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+Add sanity check to hypotheses, adapted indexing
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/6c11f67da0b637dcc0a9955c7528113349a1cb71/analysis/hypotheses.Rmd" target="_blank">6c11f67</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-20
+</td>
+<td>
+add default knitr options in YAML header
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/65b35e467a10bbf50749a14d1c503a3dae6a21e7/analysis/hypotheses.Rmd" target="_blank">65b35e4</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-20
+</td>
+<td>
+cosmetic changes
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/9af4b6561b2ee9ad9abbe4102f208d32c0872c0c/analysis/hypotheses.Rmd" target="_blank">9af4b65</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-16
+</td>
+<td>
+hypotheses.Rmd: keep rationale for H6a/b
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/0153e662d2aed099f24c53ae73163a9f0eeb9280/analysis/hypotheses.Rmd" target="_blank">0153e66</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-16
+</td>
+<td>
+hypotheses.Rmd: revise DDM text
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/99ca33dbbb36aa03862b9b4a3d1f947e23ece7cf/analysis/hypotheses.Rmd" target="_blank">99ca33d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-16
+</td>
+<td>
+hypotheses.Rmd: revise d’ text
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/7e829170ccf4e2f281748276233bd97ccfd564b6/analysis/hypotheses.Rmd" target="_blank">7e82917</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-15
+</td>
+<td>
+hypotheses: added a rationale for H6a
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/c682c8efde596eb8f4ffc3597e5389b62036c258/analysis/hypotheses.Rmd" target="_blank">c682c8e</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-15
+</td>
+<td>
+hypotheses: added sanity check H2s
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/b87ae3048337416f1bb6cea070815cf7a543457c/analysis/hypotheses.Rmd" target="_blank">b87ae30</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-15
+</td>
+<td>
+hypotheses: fixed description of posterior statistic
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/916e1458707a17f50bbf26efba63cd79503d1c13/analysis/hypotheses.Rmd" target="_blank">916e145</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-15
+</td>
+<td>
+hypotheses: cosmetic code changes
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/206058bb683cee61aaf13d6f1227b09efb48738c/analysis/hypotheses.Rmd" target="_blank">206058b</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-15
+</td>
+<td>
+hypotheses: revised/simplified text
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2f0c478f9c9ee7623b68979c3393ac2be937b31e/analysis/hypotheses.Rmd" target="_blank">2f0c478</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-10-09
+</td>
+<td>
+minor changes in hypotheses.Rmd
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/db20f2b2a65838fed9e757f6a14b72a075294c23/analysis/hypotheses.Rmd" target="_blank">db20f2b</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-10-09
+</td>
+<td>
+change ordering of hypotheses, summarize them under RQs, remove RT model
+hypothesis, add section on planned (exploratory) analyses of criterion
+in SDT and parameters in DDM
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/hypotheses.html" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+<td>
+update hypotheses page
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/f2a1715e055e658f570a257787c73a37228e2219/analysis/hypotheses.Rmd" target="_blank">f2a1715</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-09-19
+</td>
+<td>
+Change order of hypotheses, adapt to new item_diff, check direction
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/hypotheses.html" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+<td>
+update website
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/1dc51d56d424f0f6bbea1d021b0b94670cec3562/analysis/hypotheses.Rmd" target="_blank">1dc51d5</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+<td>
+fix <code>plot_hypotheses()</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/7112a8f0405eac142a963eabf0c5c3393205e02f/analysis/hypotheses.Rmd" target="_blank">7112a8f</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+<td>
+use 95% credible interval for 1-sided hypotheses
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/hypotheses.html" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/881c57968a1d3d1bd169649aaf4684bbd606fe30/analysis/hypotheses.Rmd" target="_blank">881c579</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypotheses.Rmd: clarify “parameters”
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/e6ddab02fc6368e02d10a3bbad146122f3936840/analysis/hypotheses.Rmd" target="_blank">e6ddab0</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypothesis: nest analyses &amp; plots within hypotheses sections
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/bfe6b7c5339c4e024da4eb6ca19a1eb2b0b7a614/analysis/hypotheses.Rmd" target="_blank">bfe6b7c</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypotheses.Rmd: drop wrong comments
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/5ef793abfa3f5beb74d927bd304267f21dff69ef/analysis/hypotheses.Rmd" target="_blank">5ef793a</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypothesis: revisions to H6 &amp; H7
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/df49187040bf005fcb22bfd7982d46ef5fb65281/analysis/hypotheses.Rmd" target="_blank">df49187</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypothesis: revisions to H1—H5 (comments)
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/e7123b42a0f15cd646fb0308b0e54a2e868b2bb7/analysis/hypotheses.Rmd" target="_blank">e7123b4</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypotheses: add general comment on linking to prereg infos
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/3b7cbe26e527f62990e279095e9432ccd1e7f6dd/analysis/hypotheses.Rmd" target="_blank">3b7cbe2</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+hypothesis: revisions to H1—H5 (fixes)
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4437f99a914c81186647c61fae3bf6248d691e34/analysis/hypotheses.Rmd" target="_blank">4437f99</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-13
+</td>
+<td>
+hypothesis: revisions to H1—H5
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/cf642a08c4ebf88f7bb53fb4d6047590a515bf27/analysis/hypotheses.Rmd" target="_blank">cf642a0</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-09-12
+</td>
+<td>
+Major changes in <code>models_diagnostics.Rmd</code>, correcting
+previous output in H7 of <code>hypotheses.Rmd</code>, add filtering for
+control condition in sdt_rt model in <code>models_run.Rmd</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/8fe912d0ad2825bed3b0f77bf1816a4ea756a66f/analysis/hypotheses.Rmd" target="_blank">8fe912d</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-07-30
+</td>
+<td>
+Update hypotheses.Rmd: Added hypotheses and clarified existing ones,
+changed plots, made general approach more precise
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/891b6f374fadc9a7aabde8c28ad4fda024576b11/analysis/hypotheses.Rmd" target="_blank">891b6f3</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-02-19
+</td>
+<td>
+Update hypotheses.Rmd
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/0615c268a16b7e64c9e602cf1198881aba8da519/analysis/hypotheses.Rmd" target="_blank">0615c26</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-11-08
+</td>
+<td>
+add more .Rmd &amp; update site structure
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<div id="setup" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Setup</h1>
+<pre class="r fold-hide"><code># load packages
+if (!require(&quot;pacman&quot;)) install.packages(&quot;pacman&quot;); library(pacman)
+
+p_load(
+  here,
+  sessioninfo,
+  workflowr,
+  assertr,
+  testthat,
+  assertthat,
+  tidyverse,
+  readxl,
+  cowplot,
+  brms,
+  RWiener,
+  tidybayes
+)
+
+# load R scripts
+source(here(&quot;code/plotting.R&quot;))
+
+
+# global ggplot theming
+theme_set(theme_minimal_grid())
+theme_update(
+  strip.text = element_text(face = &quot;bold&quot;),
+  panel.grid.minor = element_line(),
+  panel.spacing = unit(.5, &quot;cm&quot;)
+)
+
+
+# knitr global/default settings
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = TRUE,
+  autodep = TRUE,
+  cache = FALSE
+)
+
+
+# save session info
+session_info(pkgs = &quot;attached&quot;) %&gt;%
+  write_lines(here(&quot;output/_session_info.txt&quot;))</code></pre>
+<pre class="r fold-hide"><code>sdt_model_main &lt;- read_rds(here(&quot;output/models/sdt_model_main.rds&quot;))</code></pre>
+<p><em>Note: for an overview of what has changed from the initial
+preregistraton, please refer to the top-level <a
+href="/README.md"><code>README.md</code></a> file!</em></p>
+</div>
+<div id="general-approach" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> General approach</h1>
+<p>We will test all hypotheses with the model
+<code>sdt_model_main</code>. As all hypotheses concern effects on
+accuracy, we will thus test the hypothesized effects by checking the
+discrimination ability (<span class="math inline">\(d&#39;\)</span>)
+from this signal detection theory (SDT) model. In the model outputs,
+<span class="math inline">\(d&#39;\)</span> is represented via the
+<code>class</code> coefficient and its interaction with other
+predictors.</p>
+<p>All hypotheses will be evaluated by checking the posterior
+distributions of the relevant model parameters (i.e., regression
+coefficients or contrast variables). As the main measure of evidence
+strength, we will report the posterior probability of the relevant
+parameter being compatible with the hypothesized effect (e.g., if the
+hypothesis is that <span class="math inline">\(x &gt; 0\)</span> then we
+check for the posterior probability of <span class="math inline">\(x
+&gt; 0\)</span>). While acknowledging the arbitrariness of any
+threshold, we consider a hypothesis to be credibly supported by the data
+if the posterior probability is ≥ 95%. We also report 95% credible
+intervals for the relevant parameters to highlight their plausible range
+of values.</p>
+<p>In the following, we will translate our verbal hypotheses into
+precise hypotheses using the <code>brms::hypothesis()</code>
+function.</p>
+<p>Below we run this code on our 20% subsample of the data based on
+which this preregistration has been developed and print the
+corresponding output. The output shows, among others, the posterior
+probabilities of our hypotheses and the upper and lower bounds of the
+95% credibility interval. Furthermore, for each hypothesis and
+sub-hypothesis we plot its posterior distribution with the hypothesized
+direction marked in color. The longer black horizontal line below the
+distributions shows the 95% credible interval; the black dot indicates
+the posterior median.</p>
+</div>
+<div
+id="rq-1-how-does-time-pressure-affect-the-accuracy-of-diagnostic-classifications"
+class="section level1" number="3">
+<h1><span class="header-section-number">3</span> RQ 1: How does time
+pressure affect the accuracy of diagnostic classifications?</h1>
+<p>For this research question, we will investigate the direct effects of
+the time pressure conditions (1s, 5s, control)</p>
+<div id="h1-decrease-in-accuracy-under-high-time-pressure"
+class="section level2" number="3.1">
+<h2><span class="header-section-number">3.1</span> H1: Decrease in
+accuracy under (high) time pressure</h2>
+<p><em>Note: This hypothesis was added after data collection but before
+looking at the full data.</em></p>
+<p><strong>When subjected to high time pressure (as compared to low or
+no time pressure), accuracy will be lower.</strong></p>
+<p>Considering that the effect of high and low time pressure on
+discrimination ability (<span class="math inline">\(d&#39;\)</span>) is
+reflected by the size of the interaction of class and time-pressure
+conditions (i.e., <code>tau1s</code> and <code>tau5s</code>), the
+hypothesis will be tested with the following statements:</p>
+<ul>
+<li><p><strong>H1a</strong>: For the comparison between the high (1s)
+and the no time-pressure (free) condition:
+<code>class1:tau1s &lt; 0</code></p></li>
+<li><p><strong>H1b</strong>: For the comparison between the high (1s)
+and the low (5s) time-pressure condition:
+<code>class1:tau1s &lt; class1:tau5s</code></p></li>
+</ul>
+<pre class="r"><code>h1_hyp &lt;- c(
+    H1a = &quot;class1:tau1s &lt; 0&quot;, 
+    H1b = &quot;(class1:tau1s) &lt; (class1:tau5s)&quot;)
+
+h1 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h1_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h1</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1        H1a    -0.12      0.40    -0.91     0.68       1.63      0.62     
+2        H1b    -0.39      0.43    -1.24     0.46       4.71      0.82     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h1, h1_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h1-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h1-1">
+Past versions of h1-1.png
+</button>
+</p>
+<div id="fig-h1-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h1-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div
+id="rq-2-how-does-difficulty-affect-the-relation-between-time-pressure-and-accuracy"
+class="section level1" number="4">
+<h1><span class="header-section-number">4</span> RQ 2: How does
+difficulty affect the relation between time pressure and accuracy?</h1>
+<p>For this research question, we will investigate the interaction
+effect of item difficulty (higher values indicating higher difficulty)
+with the time pressure conditions. Before doing so, we will sanity check
+in the control condition that our measure of item difficulty is a valid
+predictor of accuracy</p>
+<div id="h2-sanity-check-lower-accuracy-for-more-difficult-items"
+class="section level2" number="4.1">
+<h2><span class="header-section-number">4.1</span> H2: Sanity check:
+Lower accuracy for more difficult items</h2>
+<p><em>Note: This hypothesis was added after data collection but before
+looking at the full data.</em></p>
+<p><strong>For more difficult items, accuracy will be
+lower.</strong></p>
+<p>We hereby want to check whether our item difficulty measure (derived
+from another, previous dataset) can validly predict accuracy (i.e.,
+discrimination ability <span class="math inline">\(d&#39;\)</span> as
+operationalized here) in the current dataset. This translates to testing
+whether the main effect of item difficulty is negative.</p>
+<p>This sanity check will be tested with the following statement:</p>
+<ul>
+<li><strong>H2</strong>: <code>class1:item_diff_c &lt; 0</code>.</li>
+</ul>
+<pre class="r"><code>h2_hyp &lt;- c(H2 = &quot;class1:item_diff_c &lt; 0&quot;)
+
+h2 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h2_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h2</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1         H2    -8.72      1.28   -11.21    -6.27        Inf         1    *
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h2, h2_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h2-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h2-1">
+Past versions of h2-1.png
+</button>
+</p>
+<div id="fig-h2-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h2-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div id="h3-high-time-pressure-is-less-detrimental-for-more-easy-items"
+class="section level2" number="4.2">
+<h2><span class="header-section-number">4.2</span> H3: High time
+pressure is less detrimental for more easy items</h2>
+<p><em>Note: This hypothesis was added after data collection but before
+looking at the full data.</em></p>
+<p><strong>High time pressure is less detrimental for more easy items
+(as compared to low or no time pressure).</strong></p>
+<p>This hypothesis will be tested with the following statements:</p>
+<ul>
+<li><p><strong>H3a</strong>: For the comparison between the high (1s)
+and the no time pressure (free) condition:
+<code>class1:tau1s:item_diff_c &lt; 0</code></p></li>
+<li><p><strong>H3b</strong>: For the comparison between the high (1s)
+and the low (5s) time pressure condition:
+<code>class1:tau1s:item_diff_c &lt; class1:tau5s:item_diff_c</code></p></li>
+</ul>
+<pre class="r"><code>h3_hyp &lt;- c(
+    H3a = &quot;class1:tau1s:item_diff_c &lt; 0&quot;, 
+    H3b = &quot;class1:tau1s:item_diff_c &lt; class1:tau5s:item_diff_c&quot;
+    )
+
+h3 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h3_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h3</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1        H3a     0.04      0.87    -1.79      2.0       0.93      0.48     
+2        H3b    -0.06      1.18    -2.43      2.4       1.09      0.52     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h3, h3_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h3-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h3-1">
+Past versions of h3-1.png
+</button>
+</p>
+<div id="fig-h3-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h3-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div
+id="rq-3-how-does-experience-affect-the-accuracy-of-diagnostic-classifications"
+class="section level1" number="5">
+<h1><span class="header-section-number">5</span> RQ 3: How does
+experience affect the accuracy of diagnostic classifications?</h1>
+<p>For this research question, we will investigate the direct effects of
+the experience variable, as well as its interaction with both item
+difficulty and the time pressure conditions.</p>
+<div id="h4-higher-accuracy-with-more-experience" class="section level2"
+number="5.1">
+<h2><span class="header-section-number">5.1</span> H4: Higher accuracy
+with more experience</h2>
+<p><em>Note: This hypothesis equals H1 in the preregistration <a
+href="https://osf.io/7cux9"><code>prereg1.pdf</code></a> from before the
+data collection.</em></p>
+<blockquote>
+<p><strong>Within each of the time pressure conditions, [more
+experienced subjects] are more accurate than [less experienced
+subjects].</strong></p>
+</blockquote>
+<p>As within the SDT framework, effects on discrimination ability (<span
+class="math inline">\(d&#39;\)</span>) are reflected by the size of the
+interaction terms with the <code>class</code> variable (i.e., the true
+category of the stimulus), we predict an interaction of
+<code>class</code> with experience, in all three conditions.</p>
+<p>The hypothesis will be tested with the following statements:</p>
+<ul>
+<li><p><strong>H4a</strong>: For the reference condition (i.e., the free
+condition): <code>class1:experience_c &gt; 0</code></p></li>
+<li><p><strong>H4b</strong>: For the low (5s) time-pressure condition:
+<code>(class1:experience_c + class1:tau5s:experience_c) &gt; 0</code></p></li>
+<li><p><strong>H4c</strong>: For the high (1s) time-pressure condition:
+<code>(class1:experience_c + class1:tau1s:experience_c) &gt; 0</code></p></li>
+</ul>
+<pre class="r"><code>h4_hyp &lt;- c(
+    H4a = &quot;class1:experience_c &gt; 0&quot;, 
+    H4b = &quot;(class1:experience_c + class1:tau5s:experience_c) &gt; 0&quot;, 
+    H4c = &quot;(class1:experience_c + class1:tau1s:experience_c) &gt; 0&quot;)
+
+h4 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h4_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h4</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1        H4a    -0.54      0.64    -1.97     0.66       0.23      0.19     
+2        H4b    -0.53      0.86    -2.27     1.13       0.36      0.27     
+3        H4c    -0.60      0.82    -2.28     0.95       0.30      0.23     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h4, h4_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h4-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h4-1">
+Past versions of h4-1.png
+</button>
+</p>
+<div id="fig-h4-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h4-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div
+id="h5-sanity-check-positive-interaction-between-experience-and-difficulty"
+class="section level2" number="5.2">
+<h2><span class="header-section-number">5.2</span> H5: Sanity check:
+Positive interaction between experience and difficulty</h2>
+<p><em>Note: This hypothesis was added after data collection but before
+looking at the full data.</em></p>
+<p><strong>More experienced diagnosticians are less negatively affected
+by difficult items.</strong></p>
+<p>This sanity check will be tested with the following statement:</p>
+<ul>
+<li><strong>H5</strong>:
+<code>class1:item_diff_c:experience_c &gt; 0</code>.</li>
+</ul>
+<pre class="r"><code>h5_hyp &lt;- c(H5 = &quot;class1:experience_c:item_diff_c &gt; 0&quot;)
+
+h5 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h5_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h5</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1         H5     0.11      1.02    -2.13      2.6        1.2      0.55     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h5, h5_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h5-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h5-1">
+Past versions of h5-1.png
+</button>
+</p>
+<div id="fig-h5-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h5-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div
+id="h6-less-decrease-in-accuracy-under-high-time-pressure-with-more-experience"
+class="section level2" number="5.3">
+<h2><span class="header-section-number">5.3</span> H6: Less decrease in
+accuracy under high time pressure with more experience</h2>
+<p><em>Note: This hypothesis equals H2 in the preregistration <a
+href="https://osf.io/7cux9"><code>prereg1.pdf</code></a> from before the
+data collection. As the last part [see below, in brackets] of the
+original wording was slightly misleading, we replaced it with a new
+sentence [see below, starting with “Note…”].</em></p>
+<blockquote>
+<p><strong>There will be an interaction between time pressure and
+[experience] as follows: When subjected to high time pressure (as
+compared to low or no time pressure), the diagnostic performance of
+[more experienced subjects] decreases less (if at all) as compared to
+the corresponding change in performance among [less experienced
+subjects]. […]</strong></p>
+</blockquote>
+<p>Note that this hypothesis allows for the performance of more
+experienced subjects to either decrease, remain unchanged, or improve
+under high time pressure relative to other time conditions.</p>
+<p>As the effect of time pressure on discrimination ability (<span
+class="math inline">\(d&#39;\)</span>) is reflected by the size of the
+interaction of class and time-pressure conditions (i.e.,
+<code>tau1s</code> and <code>tau5s</code>), less of a decrease in
+discrimination ability with more experience would be described with a
+positive interaction of class, time pressure condition and
+experience.</p>
+<p>The hypothesis will be tested with the following statements:</p>
+<ul>
+<li><p><strong>H6a</strong>: For the comparison between the high (1s)
+and the no time pressure (free) condition:
+<code>class1:tau1s:experience_c &gt; 0</code></p></li>
+<li><p><strong>H6b</strong>: For the comparison between the high (1s)
+and the low (5s) time pressure condition:
+<code>class1:tau1s:experience_c &gt; class1:tau5s:experience_c</code></p></li>
+</ul>
+<pre class="r"><code>h6_hyp &lt;- c(
+    H6a = &quot;class1:tau1s:experience_c &gt; 0&quot;, 
+    H6b = &quot;class1:tau1s:experience_c &gt; class1:tau5s:experience_c&quot;)
+
+h6 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h6_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h6</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1        H6a    -0.04      0.77    -1.71     1.56       0.91      0.48     
+2        H6b    -0.08      1.04    -2.17     2.03       0.89      0.47     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h6, h6_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h6-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h6-1">
+Past versions of h6-1.png
+</button>
+</p>
+<div id="fig-h6-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h6-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div
+id="h7-negative-interaction-between-time-pressure-experience-and-case-difficulty"
+class="section level2" number="5.4">
+<h2><span class="header-section-number">5.4</span> H7: Negative
+interaction between time pressure, experience and case difficulty</h2>
+<p><em>Note: This hypothesis equals H3 in the preregistration <a
+href="https://osf.io/7cux9"><code>prereg1.pdf</code></a> from before the
+data collection.</em></p>
+<blockquote>
+<p><strong>There will be a three-way-interaction between time pressure,
+experience and case difficulty as follows: [More experienced subjects]
+will benefit from having more time (i.e., low or no time pressure) more
+(or only) for hard as compared to easy cases. Novices, in contrast, will
+benefit from having more time (i.e., low or no time pressure) for both
+hard and easy cases.</strong></p>
+</blockquote>
+<p>The rationale behind this hypothesis is also that we expect novices
+to benefit from having more time (i.e., low or no time pressure),
+irrespective of the case’s difficulty. Hence, we would expect the bold
+printed hypothesis to be less true (to not true at all) for less
+experienced diagnosticians.</p>
+<p>This hypothesis will be tested with the following statements:</p>
+<ul>
+<li><p><strong>H7a</strong>: For the comparison between the high (1s)
+and the no time pressure (free) condition:
+<code>class1:experience_c:item_diff_c:tau1s &lt; 0</code></p></li>
+<li><p><strong>H7b</strong>: For the comparison between the high (1s)
+and the low (5s) time pressure condition:
+<code>class1:experience_c:item_diff_c:tau1s &lt; class1:experience_c:item_diff_c:tau5s</code></p></li>
+</ul>
+<p>Below is a short illustration of the rationale for why
+<code>class1:experience_c:item_diff_c:tau1s &lt; 0</code> is the correct
+way to formalize the verbal hypothesis H6a (and the parallel argument
+would hold for H6b).</p>
+<ol style="list-style-type: decimal">
+<li><p><code>class1:item_diff_c &lt; 0</code>: Diagnosticians are better
+at diagnosing easy cases than difficult cases.</p></li>
+<li><p><code>class1:experience_c:item_diff_c &gt; 0</code>: More
+experienced diagnosticians are better at diagnosing difficult cases than
+novices (i.e., the negative value of
+<code>class1:item_diff_c &lt; 0</code> gets less negative or even
+slightly positive whenever
+<code>class1:experience_c:item_diff_c &gt; 0</code>).</p></li>
+<li><p><code>class1:tau1s:experience_c:item_diff_c &lt; 0</code>: The
+hypothesized positive, “buffering” effect of
+<code>class1:experience_c:item_diff_c &gt; 0</code> (see point 2 above)
+is smaller under high time pressure (1s) than under no time pressure
+(free).</p></li>
+</ol>
+<pre class="r"><code>h7_hyp &lt;- c(
+    H7a = &quot;class1:tau1s:experience_c:item_diff_c &lt; 0&quot;,
+    H7b = &quot;class1:tau1s:experience_c:item_diff_c &lt; class1:tau5s:experience_c:item_diff_c&quot;)
+
+h7 &lt;- hypothesis(
+  sdt_model_main,
+  hypothesis = h7_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h7</code></pre>
+<pre><code>Hypothesis Tests for class b:
+  Hypothesis Estimate Est.Error CI.Lower CI.Upper Evid.Ratio Post.Prob Star
+1        H7a    -0.09      1.05    -3.09     2.54       1.14      0.53     
+2        H7b     0.07      1.65    -3.77     4.08       0.93      0.48     
+---
+&#39;CI&#39;: 95%-CI for one-sided and 97.5%-CI for two-sided hypotheses.
+&#39;*&#39;: For one-sided hypotheses, the posterior probability exceeds 97.5%;
+for two-sided hypotheses, the value tested against lies outside the 97.5%-CI.
+Posterior probabilities of point hypotheses assume equal prior probabilities.</code></pre>
+<pre class="r"><code>plot_hypotheses(h7, h7_hyp)</code></pre>
+<p><img src="figure/hypotheses.Rmd/h7-1.png" width="480" style="display: block; margin: auto;" /></p>
+<p>
+<button type="button" class="btn btn-default btn-xs btn-workflowr btn-workflowr-fig" data-toggle="collapse" data-target="#fig-h7-1">
+Past versions of h7-1.png
+</button>
+</p>
+<div id="fig-h7-1" class="collapse">
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/figure/hypotheses.Rmd/h7-1.png" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/figure/hypotheses.Rmd/h7-1.png" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/figure/hypotheses.Rmd/h7-1.png" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/figure/hypotheses.Rmd/h7-1.png" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+</tr>
+<tr>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/figure/hypotheses.Rmd/h7-1.png" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div id="further-planned-analyses" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Further planned
+analyses</h1>
+<ul>
+<li><p>Next to testing the hypothesized effects on accuracy via effects
+on <span class="math inline">\(d&#39;\)</span> in the SDT framework, we
+will also look at the effects on the response criterion (<span
+class="math inline">\(c\)</span> or <span
+class="math inline">\(\log(\beta)\)</span>), studying potential decision
+biases as part of the exploratory analyses.</p></li>
+<li><p>After addressing our hypotheses using the SDT approach, we will
+explore the underlying cognitive processes using a <strong>drift
+diffusion model (DDM)</strong>. Specifically, we will look at the
+effects of time pressure, item difficulty, and experience (and their
+interactions) on drift rate, (absolute and relative) starting point
+bias, and boundary separation (wherever those parameters can vary in the
+model as a function of those predictors).</p></li>
+</ul>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>devtools::session_info()</code></pre>
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.4.2 (2024-10-31)
+ os       macOS Sequoia 15.4.1
+ system   aarch64, darwin20
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       Europe/Berlin
+ date     2025-08-01
+ pandoc   3.2 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
+ quarto   1.5.57 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ package        * version    date (UTC) lib source
+ abind            1.4-8      2024-09-12 [1] CRAN (R 4.4.1)
+ arrayhelpers     1.1-0      2020-02-04 [1] CRAN (R 4.4.0)
+ assertr        * 3.0.1      2023-11-23 [1] CRAN (R 4.4.0)
+ assertthat     * 0.2.1      2019-03-21 [1] CRAN (R 4.4.1)
+ backports        1.5.0      2024-05-23 [1] CRAN (R 4.4.1)
+ bayesplot        1.13.0     2025-06-18 [1] CRAN (R 4.4.1)
+ bit              4.6.0      2025-03-06 [1] CRAN (R 4.4.1)
+ bit64            4.6.0-1    2025-01-16 [1] CRAN (R 4.4.1)
+ bridgesampling   1.1-2      2021-04-16 [1] CRAN (R 4.4.0)
+ brio             1.1.5      2024-04-24 [1] CRAN (R 4.4.1)
+ brms           * 2.22.0     2024-09-23 [1] CRAN (R 4.4.1)
+ Brobdingnag      1.2-9      2022-10-19 [1] CRAN (R 4.4.0)
+ bslib            0.9.0      2025-01-30 [1] CRAN (R 4.4.1)
+ cachem           1.1.0      2024-05-16 [1] CRAN (R 4.4.0)
+ callr            3.7.6      2024-03-25 [1] CRAN (R 4.4.0)
+ cellranger       1.1.0      2016-07-27 [1] CRAN (R 4.4.0)
+ checkmate        2.3.2      2024-07-29 [1] CRAN (R 4.4.0)
+ cli              3.6.5      2025-04-23 [1] CRAN (R 4.4.1)
+ cmdstanr         0.9.0.9000 2025-07-31 [1] Github (stan-dev/cmdstanr@5f2a8c8)
+ coda             0.19-4.1   2024-01-31 [1] CRAN (R 4.4.1)
+ codetools        0.2-20     2024-03-31 [1] CRAN (R 4.4.2)
+ colorspace       2.1-1      2024-07-26 [1] CRAN (R 4.4.1)
+ cowplot        * 1.2.0      2025-07-07 [1] CRAN (R 4.4.1)
+ crayon           1.5.3      2024-06-20 [1] CRAN (R 4.4.1)
+ devtools         2.4.5      2022-10-11 [1] CRAN (R 4.4.0)
+ digest           0.6.37     2024-08-19 [1] CRAN (R 4.4.1)
+ distributional   0.5.0      2024-09-17 [1] CRAN (R 4.4.1)
+ dplyr          * 1.1.4      2023-11-17 [1] CRAN (R 4.4.0)
+ ellipsis         0.3.2      2021-04-29 [1] CRAN (R 4.4.1)
+ evaluate         1.0.4      2025-06-18 [1] CRAN (R 4.4.1)
+ farver           2.1.2      2024-05-13 [1] CRAN (R 4.4.1)
+ fastmap          1.2.0      2024-05-15 [1] CRAN (R 4.4.0)
+ forcats        * 1.0.0      2023-01-29 [1] CRAN (R 4.4.0)
+ fs               1.6.6      2025-04-12 [1] CRAN (R 4.4.1)
+ generics         0.1.4      2025-05-09 [1] CRAN (R 4.4.1)
+ getPass          0.2-4      2023-12-10 [1] CRAN (R 4.4.1)
+ ggdist           3.3.3      2025-04-23 [1] CRAN (R 4.4.1)
+ ggplot2        * 3.5.2      2025-04-09 [1] CRAN (R 4.4.1)
+ git2r            0.36.2     2025-03-29 [1] CRAN (R 4.4.1)
+ glue             1.8.0      2024-09-30 [1] CRAN (R 4.4.1)
+ gridExtra        2.3        2017-09-09 [1] CRAN (R 4.4.1)
+ gtable           0.3.6      2024-10-25 [1] CRAN (R 4.4.1)
+ here           * 1.0.1      2020-12-13 [1] CRAN (R 4.4.1)
+ hms              1.1.3      2023-03-21 [1] CRAN (R 4.4.0)
+ htmltools        0.5.8.1    2024-04-04 [1] CRAN (R 4.4.0)
+ htmlwidgets      1.6.4      2023-12-06 [1] CRAN (R 4.4.0)
+ httpuv           1.6.16     2025-04-16 [1] CRAN (R 4.4.1)
+ httr             1.4.7      2023-08-15 [1] CRAN (R 4.4.0)
+ inline           0.3.21     2025-01-09 [1] CRAN (R 4.4.1)
+ jquerylib        0.1.4      2021-04-26 [1] CRAN (R 4.4.0)
+ jsonlite         2.0.0      2025-03-27 [1] CRAN (R 4.4.1)
+ knitr            1.50       2025-03-16 [1] CRAN (R 4.4.1)
+ labeling         0.4.3      2023-08-29 [1] CRAN (R 4.4.1)
+ later            1.4.2      2025-04-08 [1] CRAN (R 4.4.1)
+ lattice          0.22-7     2025-04-02 [1] CRAN (R 4.4.1)
+ lifecycle        1.0.4      2023-11-07 [1] CRAN (R 4.4.0)
+ loo              2.8.0      2024-07-03 [1] CRAN (R 4.4.0)
+ lubridate      * 1.9.4      2024-12-08 [1] CRAN (R 4.4.1)
+ magrittr         2.0.3      2022-03-30 [1] CRAN (R 4.4.0)
+ Matrix           1.7-3      2025-03-11 [1] CRAN (R 4.4.1)
+ matrixStats      1.5.0      2025-01-07 [1] CRAN (R 4.4.1)
+ memoise          2.0.1      2021-11-26 [1] CRAN (R 4.4.0)
+ mime             0.13       2025-03-17 [1] CRAN (R 4.4.1)
+ miniUI           0.1.2      2025-04-17 [1] CRAN (R 4.4.1)
+ mvtnorm          1.3-3      2025-01-10 [1] CRAN (R 4.4.1)
+ nlme             3.1-168    2025-03-31 [1] CRAN (R 4.4.1)
+ pacman         * 0.5.1      2019-03-11 [1] CRAN (R 4.4.0)
+ pillar           1.11.0     2025-07-04 [1] CRAN (R 4.4.1)
+ pkgbuild         1.4.8      2025-05-26 [1] CRAN (R 4.4.1)
+ pkgconfig        2.0.3      2019-09-22 [1] CRAN (R 4.4.1)
+ pkgload          1.4.0      2024-06-28 [1] CRAN (R 4.4.0)
+ posterior        1.6.1      2025-02-27 [1] CRAN (R 4.4.1)
+ processx         3.8.6      2025-02-21 [1] CRAN (R 4.4.1)
+ profvis          0.4.0      2024-09-20 [1] CRAN (R 4.4.1)
+ promises         1.3.3      2025-05-29 [1] CRAN (R 4.4.1)
+ ps               1.9.1      2025-04-12 [1] CRAN (R 4.4.1)
+ purrr          * 1.1.0      2025-07-10 [1] CRAN (R 4.4.1)
+ QuickJSR         1.8.0      2025-06-09 [1] CRAN (R 4.4.1)
+ R6               2.6.1      2025-02-15 [1] CRAN (R 4.4.1)
+ RColorBrewer     1.1-3      2022-04-03 [1] CRAN (R 4.4.1)
+ Rcpp           * 1.1.0      2025-07-02 [1] CRAN (R 4.4.1)
+ RcppParallel     5.1.10     2025-01-24 [1] CRAN (R 4.4.1)
+ readr          * 2.1.5      2024-01-10 [1] CRAN (R 4.4.0)
+ readxl         * 1.4.5      2025-03-07 [1] CRAN (R 4.4.1)
+ remotes          2.5.0      2024-03-17 [1] CRAN (R 4.4.1)
+ rlang            1.1.6      2025-04-11 [1] CRAN (R 4.4.1)
+ rmarkdown        2.29       2024-11-04 [1] CRAN (R 4.4.1)
+ rprojroot        2.1.0      2025-07-12 [1] CRAN (R 4.4.1)
+ rstan          * 2.32.7     2025-03-10 [1] CRAN (R 4.4.1)
+ rstantools       2.4.0      2024-01-31 [1] CRAN (R 4.4.1)
+ rstudioapi       0.17.1     2024-10-22 [1] CRAN (R 4.4.1)
+ RWiener        * 1.3-3      2020-05-04 [1] CRAN (R 4.4.0)
+ sass             0.4.10     2025-04-11 [1] CRAN (R 4.4.1)
+ scales           1.4.0      2025-04-24 [1] CRAN (R 4.4.1)
+ sessioninfo    * 1.2.3      2025-02-05 [1] CRAN (R 4.4.1)
+ shiny            1.11.1     2025-07-03 [1] CRAN (R 4.4.1)
+ StanHeaders    * 2.32.10    2024-07-15 [1] CRAN (R 4.4.1)
+ stringi          1.8.7      2025-03-27 [1] CRAN (R 4.4.1)
+ stringr        * 1.5.1      2023-11-14 [1] CRAN (R 4.4.0)
+ svUnit           1.0.6      2021-04-19 [1] CRAN (R 4.4.1)
+ tensorA          0.36.2.1   2023-12-13 [1] CRAN (R 4.4.1)
+ testthat       * 3.2.3      2025-01-13 [1] CRAN (R 4.4.1)
+ tibble         * 3.3.0      2025-06-08 [1] CRAN (R 4.4.1)
+ tidybayes      * 3.0.7      2024-09-15 [1] CRAN (R 4.4.1)
+ tidyr          * 1.3.1      2024-01-24 [1] CRAN (R 4.4.1)
+ tidyselect       1.2.1      2024-03-11 [1] CRAN (R 4.4.0)
+ tidyverse      * 2.0.0      2023-02-22 [1] CRAN (R 4.4.0)
+ timechange       0.3.0      2024-01-18 [1] CRAN (R 4.4.1)
+ tzdb             0.5.0      2025-03-15 [1] CRAN (R 4.4.1)
+ urlchecker       1.0.1      2021-11-30 [1] CRAN (R 4.4.1)
+ usethis          3.1.0      2024-11-26 [1] CRAN (R 4.4.1)
+ vctrs            0.6.5      2023-12-01 [1] CRAN (R 4.4.0)
+ vroom            1.6.5      2023-12-05 [1] CRAN (R 4.4.0)
+ whisker          0.4.1      2022-12-05 [1] CRAN (R 4.4.1)
+ withr            3.0.2      2024-10-28 [1] CRAN (R 4.4.1)
+ workflowr      * 1.7.1      2023-08-23 [1] CRAN (R 4.4.0)
+ xfun             0.52       2025-04-02 [1] CRAN (R 4.4.1)
+ xtable           1.8-4      2019-04-21 [1] CRAN (R 4.4.1)
+ yaml             2.3.10     2024-07-26 [1] CRAN (R 4.4.0)
+
+ [1] /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,313 @@
+---
+title: "Hypotheses testing"
+output:
+  workflowr::wflow_html:
+    toc: true
+    code_folding: hide
+    fig_width: 5
+    fig_height: 3.5
+editor_options: 
+  chunk_output_type: console
+---
+
+
+# Setup 
+
+```{r dependencies, message=FALSE, code=readr::read_lines(here::here("code/_dependencies.R")), class.source='fold-hide'}
+source(here::here("code/_dependencies.R")) 
+```
+
+```{r load_model, class.source='fold-hide'}
+sdt_model_main <- read_rds(here("output/models/sdt_model_main.rds"))
+
+```
+
+
+
+
+*Note: for an overview of what has changed from the initial preregistraton, please refer to the top-level [`README.md`](/README.md) file!* 
+
+
+# General approach 
+
+We will test all hypotheses with the model `sdt_model_main`. As all hypotheses concern effects on accuracy, we will thus test the hypothesized effects by checking the discrimination ability ($d'$) from this signal detection theory (SDT) model. In the model outputs, $d'$ is represented via the `class` coefficient and its interaction with other predictors.
+
+All hypotheses will be evaluated by checking the posterior distributions of the relevant model parameters (i.e., regression coefficients or contrast variables). As the main measure of evidence strength, we will report the posterior probability of the relevant parameter being compatible with the hypothesized effect (e.g., if the hypothesis is that $x > 0$ then we check for the posterior probability of $x > 0$). While acknowledging the arbitrariness of any threshold, we consider a hypothesis to be credibly supported by the data if the posterior probability is ≥ 95%. We also report 95% credible intervals for the relevant parameters to highlight their plausible range of values.
+
+In the following, we will translate our verbal hypotheses into precise hypotheses using the `brms::hypothesis()` function. 
+
+Below we run this code on our 20% subsample of the data based on which this preregistration has been developed and print the corresponding output. The output shows, among others, the posterior probabilities of our hypotheses and the upper and lower bounds of the 95% credibility interval. Furthermore, for each hypothesis and sub-hypothesis we plot its posterior distribution with the hypothesized direction marked in color. The longer black horizontal line below the distributions shows the 95% credible interval; the black dot indicates the posterior median. 
+
+
+
+# RQ 1: How does time pressure affect the accuracy of diagnostic classifications? 
+
+For this research question, we will investigate the direct effects of the time pressure conditions (1s, 5s, control)
+
+
+## H1: Decrease in accuracy under (high) time pressure 
+
+*Note: This hypothesis was added after data collection but before looking at the full data.*
+
+**When subjected to high time pressure (as compared to low or no time pressure), accuracy will be lower.** 
+
+Considering that the effect of high and low time pressure on discrimination ability ($d'$) is reflected by the size of the interaction of class and time-pressure conditions (i.e., `tau1s` and `tau5s`), the hypothesis will be tested with the following statements: 
+
+- **H1a**: For the comparison between the high (1s) and the no time-pressure (free) condition: `class1:tau1s < 0`
+
+- **H1b**: For the comparison between the high (1s) and the low (5s) time-pressure condition: `class1:tau1s < class1:tau5s`
+
+
+```{r h1}
+h1_hyp <- c(
+    H1a = "class1:tau1s < 0", 
+    H1b = "(class1:tau1s) < (class1:tau5s)")
+
+h1 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h1_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h1
+
+plot_hypotheses(h1, h1_hyp)
+
+```
+
+
+
+# RQ 2: How does difficulty affect the relation between time pressure and accuracy? 
+
+For this research question, we will investigate the interaction effect of item difficulty (higher values indicating higher difficulty) with the time pressure conditions. Before doing so, we will sanity check in the control condition that our measure of item difficulty is a valid predictor of accuracy 
+
+## H2: Sanity check: Lower accuracy for more difficult items  
+
+*Note: This hypothesis was added after data collection but before looking at the full data.*
+
+**For more difficult items, accuracy will be lower.**
+
+We hereby want to check whether our item difficulty measure (derived from another, previous dataset) can validly predict accuracy (i.e., discrimination ability $d'$ as operationalized here) in the current dataset. This translates to testing whether the main effect of item difficulty is negative.
+
+This sanity check will be tested with the following statement: 
+
+- **H2**: `class1:item_diff_c < 0`. 
+
+```{r h2}
+h2_hyp <- c(H2 = "class1:item_diff_c < 0")
+
+h2 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h2_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h2
+
+plot_hypotheses(h2, h2_hyp)
+
+```
+
+
+## H3: High time pressure is less detrimental for more easy items
+
+*Note: This hypothesis was added after data collection but before looking at the full data.*
+
+**High time pressure is less detrimental for more easy items (as compared to low or no time pressure).**
+
+This hypothesis will be tested with the following statements: 
+
+- **H3a**: For the comparison between the high (1s) and the no time pressure (free) condition:
+`class1:tau1s:item_diff_c < 0`
+
+- **H3b**: For the comparison between the high (1s) and the low (5s) time pressure condition:
+`class1:tau1s:item_diff_c < class1:tau5s:item_diff_c` 
+
+
+```{r h3}
+h3_hyp <- c(
+    H3a = "class1:tau1s:item_diff_c < 0", 
+    H3b = "class1:tau1s:item_diff_c < class1:tau5s:item_diff_c"
+    )
+
+h3 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h3_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h3
+
+plot_hypotheses(h3, h3_hyp)
+
+```
+
+
+
+# RQ 3: How does experience affect the accuracy of diagnostic classifications? 
+
+For this research question, we will investigate the direct effects of the experience variable, as well as its interaction with both item difficulty and the time pressure conditions. 
+
+## H4: Higher accuracy with more experience
+
+*Note: This hypothesis equals H1 in the preregistration [`prereg1.pdf`](https://osf.io/7cux9) from before the data collection.*
+
+> **Within each of the time pressure conditions, [more experienced subjects] are more accurate than [less experienced subjects].** 
+
+As within the SDT framework, effects on discrimination ability ($d'$) are reflected by the size of the interaction terms with the `class` variable (i.e., the true category of the stimulus), we predict an interaction of `class` with experience, in all three conditions. 
+
+The hypothesis will be tested with the following statements: 
+
+- **H4a**: For the reference condition (i.e., the free condition): `class1:experience_c > 0`
+
+- **H4b**: For the low (5s) time-pressure condition: `(class1:experience_c + class1:tau5s:experience_c) > 0`
+
+- **H4c**: For the  high (1s) time-pressure condition: `(class1:experience_c + class1:tau1s:experience_c) > 0`
+
+
+```{r h4}
+h4_hyp <- c(
+    H4a = "class1:experience_c > 0", 
+    H4b = "(class1:experience_c + class1:tau5s:experience_c) > 0", 
+    H4c = "(class1:experience_c + class1:tau1s:experience_c) > 0")
+
+h4 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h4_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h4
+
+plot_hypotheses(h4, h4_hyp)
+
+```
+
+
+
+## H5: Sanity check: Positive interaction between experience and difficulty 
+
+*Note: This hypothesis was added after data collection but before looking at the full data.*
+
+**More experienced diagnosticians are less negatively affected by difficult items.**
+
+This sanity check will be tested with the following statement: 
+
+- **H5**: `class1:item_diff_c:experience_c > 0`. 
+
+```{r h5}
+h5_hyp <- c(H5 = "class1:experience_c:item_diff_c > 0")
+
+h5 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h5_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h5
+
+plot_hypotheses(h5, h5_hyp)
+
+```
+
+
+
+## H6: Less decrease in accuracy under high time pressure with more experience 
+
+*Note: This hypothesis equals H2 in the preregistration [`prereg1.pdf`](https://osf.io/7cux9) from before the data collection. As the last part [see below, in brackets] of the original wording was slightly misleading, we replaced it with a new sentence [see below, starting with "Note…"].* 
+
+> **There will be an interaction between time pressure and [experience] as follows: When subjected to high time pressure (as compared to low or no time pressure), the diagnostic performance of [more experienced subjects] decreases less (if at all) as compared to the corresponding change in performance among [less experienced subjects]. [...]** 
+
+Note that this hypothesis allows for the performance of more experienced subjects to either decrease, remain unchanged, or improve under high time pressure relative to other time conditions. 
+
+As the effect of time pressure on discrimination ability ($d'$) is reflected by the size of the interaction of class and time-pressure conditions (i.e., `tau1s` and `tau5s`), less of a decrease in discrimination ability with more experience would be described with a positive interaction of class, time pressure condition and experience. 
+
+The hypothesis will be tested with the following statements: 
+
+- **H6a**: For the comparison between the high (1s) and the no time pressure (free) condition: `class1:tau1s:experience_c > 0` 
+
+- **H6b**: For the comparison between the high (1s) and the low (5s) time pressure condition: `class1:tau1s:experience_c > class1:tau5s:experience_c`
+
+
+```{r h6}
+h6_hyp <- c(
+    H6a = "class1:tau1s:experience_c > 0", 
+    H6b = "class1:tau1s:experience_c > class1:tau5s:experience_c")
+
+h6 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h6_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h6
+
+plot_hypotheses(h6, h6_hyp)
+
+```
+
+
+
+## H7: Negative interaction between time pressure, experience and case difficulty 
+
+*Note: This hypothesis equals H3 in the preregistration [`prereg1.pdf`](https://osf.io/7cux9) from before the data collection.* 
+
+> **There will be a three-way-interaction between time pressure, experience and case difficulty as follows: [More experienced subjects] will benefit from having more time (i.e., low or no time pressure) more (or only) for hard as compared to easy cases. Novices, in contrast, will benefit from having more time (i.e., low or no time pressure) for both hard and easy cases.** 
+
+The rationale behind this hypothesis is also that we expect novices to benefit from having more time (i.e., low or no time pressure), irrespective of the case's difficulty. Hence, we would expect the bold printed hypothesis to be less true (to not true at all) for less experienced diagnosticians. 
+
+This hypothesis will be tested with the following statements: 
+
+- **H7a**: For the comparison between the high (1s) and the no time pressure (free) condition:
+`class1:experience_c:item_diff_c:tau1s < 0`
+
+- **H7b**: For the comparison between the high (1s) and the low (5s) time pressure condition:
+`class1:experience_c:item_diff_c:tau1s < class1:experience_c:item_diff_c:tau5s`
+
+
+Below is a short illustration of the rationale for why `class1:experience_c:item_diff_c:tau1s < 0` is the correct way to formalize the verbal hypothesis H6a (and the parallel argument would hold for H6b).
+
+1. `class1:item_diff_c < 0`: Diagnosticians are better at diagnosing easy cases than difficult cases.
+
+2. `class1:experience_c:item_diff_c > 0`: More experienced diagnosticians are better at diagnosing difficult cases than novices (i.e., the negative value of `class1:item_diff_c < 0` gets less negative or even slightly positive whenever `class1:experience_c:item_diff_c > 0`).
+
+3. `class1:tau1s:experience_c:item_diff_c < 0`: The hypothesized positive, "buffering" effect of `class1:experience_c:item_diff_c > 0` (see point 2 above) is smaller under high time pressure (1s) than under no time pressure (free).
+
+
+```{r h7}
+h7_hyp <- c(
+    H7a = "class1:tau1s:experience_c:item_diff_c < 0",
+    H7b = "class1:tau1s:experience_c:item_diff_c < class1:tau5s:experience_c:item_diff_c")
+
+h7 <- hypothesis(
+  sdt_model_main,
+  hypothesis = h7_hyp,
+  alpha = .025,
+  robust = TRUE, 
+  seed = 3141
+)
+
+h7
+
+plot_hypotheses(h7, h7_hyp)
+
+```
+
+
+# Further planned analyses 
+
+- Next to testing the hypothesized effects on accuracy via effects on $d'$ in the SDT framework, we will also look at the effects on the response criterion ($c$ or $\log(\beta)$), studying potential decision biases as part of the exploratory analyses.
+
+- After addressing our hypotheses using the SDT approach, we will explore the underlying cognitive processes using a **drift diffusion model (DDM)**. Specifically, we will look at the effects of time pressure, item difficulty, and experience (and their interactions) on drift rate, (absolute and relative) starting point bias, and boundary separation (wherever those parameters can vary in the model as a function of those predictors).

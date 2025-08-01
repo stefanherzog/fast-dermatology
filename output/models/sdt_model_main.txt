@@ -1,0 +1,75 @@
+ Family: bernoulli 
+  Links: mu = probit 
+Formula: diagnosis_num ~ 1 + class * tau * experience_c * item_diff_c + (1 + class * item_diff_c | id) + (1 + tau * experience_c | item_id) 
+   Data: data (Number of observations: 2502) 
+  Draws: 4 chains, each with iter = 4000; warmup = 2000; thin = 1;
+         total post-warmup draws = 8000
+
+Multilevel Hyperparameters:
+~id (Number of levels: 36) 
+                                    Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)                           0.64      0.11     0.46     0.90 1.00     3476     5047
+sd(class1)                              0.83      0.16     0.55     1.21 1.00     2640     4352
+sd(item_diff_c)                         0.58      0.41     0.03     1.44 1.00     2578     3305
+sd(class1:item_diff_c)                  2.92      0.69     1.69     4.53 1.00     1717     3799
+cor(Intercept,class1)                   0.30      0.22    -0.19     0.67 1.00     2954     4039
+cor(Intercept,item_diff_c)              0.58      0.33    -0.47     0.94 1.00     4830     5503
+cor(class1,item_diff_c)                 0.28      0.39    -0.61     0.83 1.00     6345     6312
+cor(Intercept,class1:item_diff_c)       0.08      0.27    -0.42     0.55 1.00     4000     5104
+cor(class1,class1:item_diff_c)         -0.46      0.24    -0.84     0.06 1.00     2282     3553
+cor(item_diff_c,class1:item_diff_c)     0.26      0.42    -0.68     0.83 1.00     1001     2566
+
+~item_id (Number of levels: 150) 
+                                           Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+sd(Intercept)                                  0.62      0.08     0.47     0.79 1.00     3578     5256
+sd(tau1s)                                      0.49      0.16     0.09     0.79 1.00      891      792
+sd(tau5s)                                      0.17      0.15     0.01     0.51 1.00     1373     2750
+sd(experience_c)                               0.26      0.22     0.01     0.79 1.00     2889     3736
+sd(tau1s:experience_c)                         0.73      0.51     0.04     1.76 1.00     1744     3014
+sd(tau5s:experience_c)                         0.45      0.39     0.02     1.44 1.00     2548     3922
+cor(Intercept,tau1s)                          -0.29      0.23    -0.66     0.27 1.00     4284     3816
+cor(Intercept,tau5s)                           0.00      0.37    -0.64     0.67 1.00     7750     5451
+cor(tau1s,tau5s)                               0.01      0.39    -0.70     0.69 1.00     4836     6084
+cor(Intercept,experience_c)                    0.14      0.38    -0.60     0.74 1.00     8121     5952
+cor(tau1s,experience_c)                       -0.17      0.39    -0.77     0.60 1.00     6702     5851
+cor(tau5s,experience_c)                        0.01      0.42    -0.69     0.70 1.00     6848     6216
+cor(Intercept,tau1s:experience_c)              0.09      0.31    -0.53     0.67 1.00     7801     5730
+cor(tau1s,tau1s:experience_c)                  0.02      0.39    -0.66     0.68 1.00     4363     5361
+cor(tau5s,tau1s:experience_c)                  0.05      0.40    -0.68     0.72 1.00     3944     5696
+cor(experience_c,tau1s:experience_c)          -0.02      0.41    -0.70     0.70 1.00     4468     5801
+cor(Intercept,tau5s:experience_c)              0.12      0.37    -0.62     0.71 1.00     7928     5153
+cor(tau1s,tau5s:experience_c)                 -0.17      0.39    -0.77     0.60 1.00     6075     5795
+cor(tau5s,tau5s:experience_c)                  0.03      0.41    -0.70     0.71 1.00     6527     6183
+cor(experience_c,tau5s:experience_c)          -0.03      0.41    -0.70     0.70 1.00     5372     6278
+cor(tau1s:experience_c,tau5s:experience_c)    -0.04      0.39    -0.70     0.68 1.00     5554     6567
+
+Regression Coefficients:
+                                      Estimate Est.Error l-95% CI u-95% CI Rhat Bulk_ESS Tail_ESS
+Intercept                                -0.05      0.22    -0.49     0.38 1.00     2745     4277
+class1                                    1.81      0.32     1.17     2.46 1.00     3038     3997
+tau1s                                    -0.30      0.28    -0.86     0.24 1.00     2866     4288
+tau5s                                    -0.25      0.27    -0.81     0.29 1.00     2907     4459
+experience_c                             -0.23      0.52    -1.28     0.80 1.00     3901     4887
+item_diff_c                              -1.75      0.61    -2.95    -0.61 1.00     3590     4768
+class1:tau1s                             -0.12      0.40    -0.91     0.68 1.00     3596     4035
+class1:tau5s                              0.27      0.38    -0.49     1.05 1.00     3586     5206
+class1:experience_c                      -0.54      0.64    -1.97     0.66 1.00     5410     5431
+tau1s:experience_c                       -0.91      0.70    -2.40     0.42 1.00     4359     4919
+tau5s:experience_c                        0.64      0.72    -0.71     2.21 1.00     4392     4408
+class1:item_diff_c                       -8.72      1.28   -11.21    -6.27 1.00     3499     4633
+tau1s:item_diff_c                        -0.37      0.54    -1.48     0.67 1.00     6613     5487
+tau5s:item_diff_c                        -0.40      0.52    -1.51     0.62 1.00     6870     5958
+experience_c:item_diff_c                 -0.01      0.72    -1.57     1.53 1.00     9418     6031
+class1:tau1s:experience_c                -0.04      0.77    -1.71     1.56 1.00     7006     5462
+class1:tau5s:experience_c                 0.02      0.78    -1.66     1.70 1.00     7907     5574
+class1:tau1s:item_diff_c                  0.04      0.87    -1.79     2.00 1.00     8542     5272
+class1:tau5s:item_diff_c                  0.10      0.86    -1.76     2.05 1.00     7554     5182
+class1:experience_c:item_diff_c           0.11      1.02    -2.13     2.60 1.00    10428     5119
+tau1s:experience_c:item_diff_c            0.26      0.89    -1.55     2.42 1.00    10096     5263
+tau5s:experience_c:item_diff_c           -0.10      0.89    -2.24     1.80 1.00    10444     5039
+class1:tau1s:experience_c:item_diff_c    -0.09      1.05    -3.09     2.54 1.00    11774     3936
+class1:tau5s:experience_c:item_diff_c    -0.15      1.10    -3.28     2.44 1.00    10109     3165
+
+Draws were sampled using sample(hmc). For each parameter, Bulk_ESS
+and Tail_ESS are effective sample size measures, and Rhat is the potential
+scale reduction factor on split chains (at convergence, Rhat = 1).

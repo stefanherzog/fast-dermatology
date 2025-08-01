@@ -1,0 +1,26 @@
+name: Fast dermatology
+output_dir: ../public
+navbar:
+  title: Fast dermatology
+  left:
+  - text: Home
+    href: index.html
+  - text: Make data
+    href: make_data.html
+  - text: Run models
+    href: models_run.html
+  - text: Hypotheses testing
+    href: hypotheses.html
+    right:
+  - icon: fa-gitlab
+    text: Source code
+    href: https://https://arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology
+output:
+  workflowr::wflow_html:
+    code_folding: hide
+    number_sections: yes
+    toc: yes
+    toc_depth: 3
+    toc_float: yes
+    theme: cosmo
+    highlight: textmate

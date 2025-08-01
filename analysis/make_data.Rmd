@@ -1,0 +1,1134 @@
+---
+title: "Make data"
+output:
+  workflowr::wflow_html:
+    toc: true
+    code_folding: hide
+    fig_width: 5
+    fig_height: 3.5
+editor_options: 
+  chunk_output_type: console
+---
+
+
+# Setup
+
+```{r dependencies, message=FALSE, code=readr::read_lines(here::here("code/_dependencies.R"))}
+source(here::here("code/_dependencies.R"))
+
+```
+
+
+
+
+# Load data
+
+```{r data}
+raw <- read_csv(here("data/raw_anon.csv"))
+glimpse(raw)
+
+id_table <- read_csv(here("data/id_table_anon.csv"))
+glimpse(id_table)
+
+expstr <- read_csv2(here("data/expstructure.csv"))
+glimpse(expstr)
+
+item_sets <- read_csv(here("data/item_sets.csv"))
+glimpse(item_sets)
+
+```
+
+
+
+# General preparations: IDs, disposition codes, and more
+
+```{r IDs}
+id_table <- id_table %>%
+  mutate(ID = as.integer(id)) %>%
+  select(-c(id))
+# `NULL` in `id` get converted to "NAs" in `ID`, which is OK
+
+
+# get all anonymized Harris IDs
+disposition_code <- id_table %>%
+  select(anon_ID) %>%
+  distinct()
+
+# number of distinct anonymized Harris IDs
+print(nrow(disposition_code))
+
+# get all anonymized Harris IDs that completed the experiment at least once
+completed_anon_IDs <- id_table %>%
+  filter(flag == "completed") %>%
+  dplyr::select(anon_ID) %>%
+  distinct()
+
+# number of anonymized Harris IDs with at least one completion
+print(nrow(completed_anon_IDs))
+
+
+# get number of attempts assigned to one anonymized Harris ID (= one person)
+dat <- raw %>%
+  select(anon_ID, ID, Bild, date, trial_index, frage, counter) %>%
+  group_by(anon_ID, ID) %>%
+  filter(!is.na(anon_ID), !is.na(ID), !is.na(Bild)) %>%
+  arrange(counter) %>%
+  mutate(n = n()) %>%
+  select(anon_ID, ID, n) %>%
+  unique() %>%
+  full_join(id_table) %>%
+  select(-ts) %>%
+  group_by(anon_ID) %>%
+  mutate(attempts = n()) %>%
+  group_by(anon_ID) %>%
+  arrange(anon_ID, ID) %>%
+  mutate(n_attempt = row_number())
+
+# there are two `anon_ID`s (b550b3923185a399ca98b8c172a149c4 & c4153421093afabf6cee08a68d639238) that
+# both have an `ID` of "2".
+# This should not be a problem as they indeed seem to be different people, see:
+raw %>%
+  dplyr::select(c(anon_ID, ID, navigatorUserAgent)) %>%
+  filter(ID == 2) %>%
+  distinct()
+
+
+# check if, how often and in which attempt the experiment was completed
+dat <- dat %>%
+  filter(flag == "completed") %>%
+  group_by(anon_ID) %>%
+  mutate(completes = n(), n_complete = row_number()) %>%
+  full_join(dat) %>%
+  fill(completes) %>%
+  fill(completes, .direction = "up")
+
+# make validity/sanity checks
+tmp <- dat %>%
+  select(anon_ID, completes) %>%
+  unique()
+assert_that(nrow(tmp) == length(unique(dat$anon_ID)))
+
+tmp <- dat %>%
+  filter(n_complete == n_attempt)
+assert_that(length(unique(tmp$flag)) == 1)
+assert_that(unique(tmp$flag) == "completed")
+
+# check in which attempt anon_ID completed experiment for the first time
+# check if first block was started in every attempt (n=[1,2,3] --> only test image seen)
+dat <- dat %>%
+  filter(flag == "completed") %>%
+  group_by(anon_ID) %>%
+  mutate(first_comp = min(n_attempt)) %>%
+  full_join(dat) %>%
+  fill(first_comp) %>%
+  fill(first_comp, .direction = "up") %>%
+  mutate(first_block_started = ifelse(is.na(n), FALSE, n > 4))
+
+tmp <- dat %>%
+  dplyr::select(anon_ID, first_comp) %>%
+  unique()
+assert_that(nrow(tmp) == length(unique(dat$anon_ID)))
+
+tmp <- dat %>%
+  filter(first_comp == n_attempt)
+assert_that(length(unique(tmp$flag)) == 1)
+assert_that(unique(tmp$flag) == "completed")
+
+# number of images presented: 3 training img + 25 per block --> 3 + 3*25 = 78
+tmp <- expstr %>%
+  filter(ID == 1, grepl("img/", path))
+
+n_images_total = nrow(tmp)
+assert_that(n_images_total == 78)
+
+tmp <- dat %>%
+  filter(
+    first_comp == 1,
+    n_attempt == 1,
+    n_complete == 1,
+    first_block_started == T,
+    n == n_images_total
+  )
+assert_that(length(unique(tmp$flag)) == 1)
+assert_that(unique(tmp$flag) == "completed")
+
+tmp <- dat %>%
+  filter(
+    first_comp > 1,
+    n_attempt == first_comp,
+    first_block_started == T,
+    n_complete == 1,
+    n == n_images_total,
+    all(!first_block_started[n_attempt < first_comp])
+  )
+
+assert_that(length(unique(tmp$flag)) == 1)
+assert_that(unique(tmp$flag) == "completed")
+
+
+# only keep data of attempt of anon_ID if first attempt was completed (only keep this one) or
+# keep completed attempt if attempts before it didn't start first block
+dat <- dat %>%
+  mutate(
+    keep = case_when(
+      first_comp == 1 &
+        n_attempt == 1 &
+        n == n_images_total ~ TRUE,
+      # first attempt completed
+      first_comp > 1 &
+        n_attempt == first_comp  &
+        n == n_images_total &
+        all(!first_block_started[n_attempt < first_comp]) ~ TRUE # attempts before first completed did not start block 1
+      # durations longer than 90 mins are excluded later!
+      # colorblind excluded later!
+    ),
+    other = case_when(
+      first_comp > 1 &
+        n_attempt == first_comp &
+        any(first_block_started[n_attempt < first_comp]) ~ TRUE
+    )
+  )
+
+
+ids <- dat %>%
+  filter(keep == TRUE) %>%
+  select(anon_ID, ID)
+
+
+# test for anonymized Harris IDs that have the same `ID`:
+tmp <- ids %>%
+  group_by(ID) %>%
+  summarize(n = n()) %>%
+  ungroup()
+table(tmp$n)
+# only the case for one ID ("2", already mentioned above)
+
+
+
+
+#disposition codes
+#P - partial interviews
+P <- dat %>%
+  filter(n > 3 & n < 78) %>% 
+  select(c(anon_ID)) %>%
+  anti_join(ids) %>%
+  distinct()
+
+assert_that(all(!P$anon_ID %in% ids$anon_ID))
+
+# Add code "P" to disposition_code df
+disposition_code <- disposition_code %>%
+  filter(anon_ID %in% P$anon_ID) %>%
+  mutate(code = "P") %>%
+  full_join(disposition_code)
+
+print(unique(disposition_code$code))
+
+# breakoff (not reached block 1)
+breakoff <- dat %>%
+  filter(n <= 3 | is.na(n) & !is.na(ID)) %>%
+  dplyr::select(anon_ID) %>%
+  anti_join((ids)) %>%
+  unique()
+
+assert_that(all(!breakoff$anon_ID %in% ids$anon_ID))
+
+
+# R - refusal (not accepted consent-form) and breakoff
+R <- id_table %>%
+  filter(!is.na(anon_ID) & is.na(ID)) %>%
+  dplyr::select(anon_ID) %>%
+  anti_join((ids)) %>%
+  unique() %>%
+  full_join(breakoff) %>%
+  unique()
+
+assert_that(all(!R$anon_ID %in% ids$anon_ID))
+
+print(length(is.na(disposition_code$code) == TRUE))
+
+disposition_code <- disposition_code %>%
+  filter(anon_ID %in% R$anon_ID) %>%
+  mutate(code = "R") %>%
+  full_join(disposition_code, by = "anon_ID") %>%
+  mutate(code = coalesce(code.x, code.y)) %>%
+  dplyr::select(c(anon_ID, code))
+
+print(unique(disposition_code$code))
+print(length(is.na(disposition_code$code) == T))
+
+# O - other; 
+# excluded participants because they started the experiment several times 
+# before their first completion, or because they took more than 90 minutes 
+# to complete 90 minutes added later
+O <- dat %>%
+  filter(other == TRUE) %>%
+  dplyr::select(anon_ID) %>%
+  unique()
+
+assert_that(all(!O$anon_ID %in% ids$anon_ID))
+
+```
+
+
+# Participants
+
+
+```{r participant_df}
+p <- raw %>%
+  dplyr::select(
+    anon_ID,
+    ID,
+    counter,
+    trial_index,
+    date,
+    browserName,
+    fullVersion,
+    majorVersion,
+    navigatorAppName,
+    navigatorUserAgent,
+    windowWidth,
+    windowHeight,
+    documentWidth,
+    documentHeight,
+    screenWidth,
+    screenHeight
+  ) %>%
+  right_join(ids) %>%
+  group_by(anon_ID, ID) %>%
+  arrange(anon_ID, ID, trial_index) %>%
+  filter(row_number() == 1 | row_number() == n()) %>%
+  mutate(
+    finished_ts = lead(date),
+    document_width = lead(documentWidth),
+    document_height = lead(documentHeight),
+    window_width = lead(windowWidth),
+    window_height = lead(windowHeight),
+    screen_width = lead(screenWidth),
+    screen_height = lead(screenHeight)
+  ) %>%
+  rename(
+    browser_name = browserName,
+    full_version = fullVersion,
+    navigator_app_name = navigatorAppName,
+    major_version = majorVersion,
+    navigator_user_agent = navigatorUserAgent,
+    start_ts = date
+  ) %>%
+  mutate(duration = as.numeric(difftime(finished_ts, start_ts))) %>%
+  filter(row_number() == 1) %>%
+  dplyr::select(
+    -c(
+      counter,
+      trial_index,
+      windowWidth,
+      windowHeight,
+      documentWidth,
+      documentHeight,
+      screenWidth,
+      screenHeight
+    )
+  )
+
+# add IDs with duration greater than 90 to 'other'
+O <- p %>%
+  filter(duration > 90) %>%
+  dplyr::select(anon_ID) %>%
+  full_join(O) %>%
+  unique()
+
+
+# exclude longer than 90 minutes
+p <- p %>%
+  filter(duration < 90)
+
+assert_that(all(p$duration < 90))
+assert_that(all(p$duration > 0))
+
+ids1 <- ids %>%
+  right_join(p) %>%
+  dplyr::select(c(ID, anon_ID, duration))
+
+assert_that(nrow(ids1) <= nrow(ids))
+ids = ids1
+assert_that(nrow(p) == nrow(ids))
+assert_that(length(ids$anon_ID) == length(unique(ids$anon_ID)))
+
+# get responses from questionnaire
+participants <- raw %>%
+  dplyr::select(c(anon_ID, ID, counter, trial_index, frage, responses)) %>%
+  right_join(ids) %>%
+  arrange(ID, trial_index) %>%
+  group_by(ID) %>%
+  filter(!is.na(frage)) %>%
+  filter(!frage %in% c("unsicher", "fastsicher", "sehrSicher")) %>%
+  mutate(frage = recode(frage, "board-certified" = "board_certified")) %>%
+  group_by(ID, frage) %>%
+  filter(trial_index == max(trial_index)) %>%
+  dplyr::select(-c(counter, trial_index)) %>%
+  unique() #necessary for ids of batch01 (after that fixed)
+
+assert_that(all(!is.na(participants$responses)))
+assert_that(all(participants$ID %in% ids$ID))
+
+
+participants <- participants %>%
+  group_by(anon_ID) %>%
+  spread(frage, responses)
+
+participants <- participants %>%
+  mutate(
+    years_as_dermatologist = yearsInDermoscopy,
+    position = board_certified,
+    other_position = board_certified,
+    other_environment = environment
+  ) %>%
+  mutate(
+    age = as.integer(str_sub(Alter, start = 8, end = -3)),
+    profession = str_sub(Beruf, start = 8, end = -3),
+    color_blind = str_sub(colorBlind, start = 8, end = -3),
+    gender = str_sub(Geschlecht, start = 8, end = -3),
+    patient_freq = as.integer(str_sub(
+      patientFrequency, start = 8, end = -3
+    )),
+    years_in_dermoscopy =  as.numeric(unlist(
+      regmatches(
+        yearsInDermoscopy,
+        gregexpr("[[:digit:]]+", yearsInDermoscopy)
+      )
+    ))[4],
+    years_as_dermatologist =  as.numeric(unlist(
+      regmatches(
+        yearsInDermoscopy,
+        gregexpr("[[:digit:]]+", yearsInDermoscopy)
+      )
+    ))[2],
+    position = gsub('"', '', regmatches(
+      board_certified, gregexpr('"([^"]*)"', board_certified)
+    )[[1]])[2],
+    other_position =  gsub('"', '', regmatches(
+      board_certified, gregexpr('"([^"]*)"', board_certified)
+    )[[1]])[4],
+    board_certified =  gsub('"', '', regmatches(
+      board_certified, gregexpr('"([^"]*)"', board_certified)
+    )[[1]])[6],
+    other_environment =  gsub('"', '', regmatches(
+      environment, gregexpr('"([^"]*)"', environment)
+    )[[1]])[4],
+    environment = gsub('"', '', regmatches(
+      environment, gregexpr('"([^"]*)"', environment)
+    )[[1]])[2]
+  ) %>%
+  dplyr::select(-c(
+    Alter,
+    Geschlecht,
+    Beruf,
+    colorBlind,
+    patientFrequency,
+    yearsInDermoscopy
+  )) %>%
+  inner_join(p)
+
+
+# Some notes: 
+# - `participants$patient_freq` has two very high values: 20000 and 11000. They might be real. Since we'll use percentage ranks, we can just leave them in as they won't be acting as parametric outliers.
+# - `participants$years_in_dermoscopy` has a value of 100 years for 1 participant. That may be a typo for 10, but since we are not sure, we will replace it with `NA`. 
+# - `participants$board_certified` should be a year (e.g., 1994), but there are some weird values: "8", "1888", "18". Those will be replaced by `NA`. That's safer, even though we might be justified in thinking that, say, "1888" should be "1988". But we don't know that for sure, so we will just replace it with `NA`. Also, note that this variable is not used in the experience index.
+
+filter(participants, years_in_dermoscopy > 75)
+# seems unrealistic, replace by NA
+
+participants <- participants %>%
+  mutate(# replace all values in years_in_dermoscopy above 75 with NA
+    years_in_dermoscopy = if_else(years_in_dermoscopy > 75, NA, 
+                                  years_in_dermoscopy))
+
+
+
+filter(participants, (board_certified > 2019 | board_certified < 1944), board_certified != "")
+
+# replace weird values in `participants$board_certified` by NA 
+participants <- participants %>%
+  mutate(board_certified = if_else(
+    (board_certified > 2019 | board_certified < 1944) & board_certified != "",
+    NA,
+    board_certified
+  ))
+
+
+# non eligible participants
+NE <- participants %>%
+  filter(color_blind == "Yes")
+
+NE <- participants %>%
+  filter(age < 18) %>%
+  full_join(NE)
+
+disposition_code <- disposition_code %>%
+  filter(anon_ID %in% NE$anon_ID) %>%
+  mutate(code = "NE") %>%
+  full_join(disposition_code, by = "anon_ID") %>%
+  mutate(code = coalesce(code.x, code.y)) %>%
+  dplyr::select(c(anon_ID, code))
+
+participants <- participants %>%
+  filter(color_blind == "No") %>%
+  filter(age >= 18 | is.na(age)) # we decided to keep participants with NA as age.
+
+
+assert_that(all(unique(participants$anon_ID) %in% ids$anon_ID))
+
+
+# exclude colorblind people, and people younger than 18
+ids <- ids %>%
+  right_join(participants) %>%
+  dplyr::select(c(ID, anon_ID, duration))
+
+# for some reason for some participants not all questions were asked (missing internet connection? mac problem?)
+# keep them anyways
+validate_that(all(!is.na(participants$age)))
+validate_that(all(!is.na(participants$gender)))
+validate_that(all(!is.na(participants$board_certified))) # 3 participants had weird or unrealistic board certification years and were replaced by NA above 
+validate_that(all(!is.na(participants$years_in_dermoscopy))) # 1 participant had 100 years as a value for years_in_dermoscopy and was replaced by NA above 
+
+
+validate_that(all(participants$anon_ID == ids$anon_ID))
+validate_that(all(!is.na(participants$years_as_dermatologist)))
+validate_that(all(!is.na(participants$position)))
+validate_that(all(!is.na(participants$other_position)))
+validate_that(all(!is.na(participants$other_environment)))
+validate_that(all(!is.na(participants$environment)))
+validate_that(all(!is.na(participants$ID)))
+validate_that(all(!is.na(participants$profession)))
+validate_that(all(!is.na(participants$color_blind)))
+validate_that(all(!is.na(participants$patient_freq)))
+validate_that(all(!is.na(participants$finished_ts)))
+validate_that(all(!is.na(participants$browser_name)))
+validate_that(all(!is.na(participants$navigator_app_name)))
+validate_that(all(!is.na(participants$major_version)))
+validate_that(all(!is.na(participants$full_version)))
+validate_that(all(!is.na(participants$navigator_user_agent)))
+validate_that(all(!is.na(participants$window_width)))
+validate_that(all(!is.na(participants$window_height)))
+
+I = ids$anon_ID
+
+```
+
+
+# Trial-level data
+
+```{r dat}
+# trial_df
+dat <- raw %>%
+  select(
+    ID,
+    anon_ID,
+    Bild,
+    key_press,
+    rt,
+    malign,
+    trial_index,
+    timeout,
+    isFullScreen,
+    counter) %>%
+  right_join(ids) %>%
+  arrange(ID, counter) %>%
+  mutate(
+    response = recode(
+      key_press,
+      `0` = "NA",
+      `77` = "M",
+      `66` = "B",
+      `48` = "10",
+      `53` = "5",
+      `54` = "6",
+      `55` = "7",
+      `56` = "8",
+      `57` = "9",
+      `32` = "space",
+      `101` = "5",
+      `102` = "6",
+      `103` = "7",
+      `104` = "8",
+      `105` = "9",
+      `96` = "10"
+    )
+  ) %>%
+  filter(key_press != 0) %>%
+  mutate(conf = as.numeric(lead(response)) / 10, conf_rt = lead(rt)) %>%
+  mutate(conf_raw = lead(response)) %>%
+  filter(str_detect(Bild, "img")) %>%
+  mutate(stimuli = as.integer(str_sub(Bild, start = 6, end = -6))) %>%
+  select(
+    anon_ID,
+    ID,
+    stimuli,
+    response,
+    rt,
+    conf,
+    conf_rt,
+    malign,
+    trial_index,
+    timeout,
+    isFullScreen,
+    counter
+  ) %>%
+  left_join(item_sets, by = "stimuli") %>%
+  relocate(class, acc_zalaudek, set, .after = stimuli) %>%
+  mutate(
+    diagnosis = response == "M",
+    timeout = as.logical(timeout),
+    isFullScreen = as.logical(isFullScreen)
+  ) %>%
+  rename(diagnosis_rt = rt, is_fullscreen = isFullScreen) %>%
+  arrange(ID, trial_index) %>%
+  group_by(ID) %>%
+  mutate(index = row_number())
+
+# for 2 participants one confidence rating is missing each --> keep anyways
+validate_that(all(!is.na(dat$conf)))
+validate_that(all(!is.na(dat$conf_rt)))
+
+assert_that(all(!is.na(dat$anon_ID)))
+assert_that(all(!is.na(dat$ID)))
+assert_that(all(!is.na(dat$stimuli)))
+assert_that(all(!is.na(dat$response)))
+assert_that(all(!is.na(dat$diagnosis_rt)))
+assert_that(all(!is.na(dat$malign)))
+assert_that(all(!is.na(dat$trial_index)))
+assert_that(all(!is.na(dat$timeout)))
+assert_that(all(!is.na(dat$is_fullscreen)))
+assert_that(all(!is.na(dat$counter)))
+assert_that(all(!is.na(dat$diagnosis)))
+assert_that(all(!is.na(dat$index)))
+
+dat <- dat %>%
+  filter(stimuli %in% unique(item_sets$stimuli)) %>% 
+  assert(not_na, class)
+# the three instruction trials (stimuli ids 2, 3, 4)
+# are not listed in the df `items_sets` and are thus filtered out
+
+
+
+trials <- expstr %>%
+  dplyr::select(ID, path, timing) %>%
+  filter(str_detect(path, "img")) %>%
+  mutate(stimuli = as.integer(str_sub(path, start = 5, end = -4))) %>%
+  inner_join(dat) %>%
+  mutate(diagnosis_rt = if_else(timeout, (diagnosis_rt + timing), diagnosis_rt)) %>% # for timeout trials, add rt from timeout screen to condition-specific `timing` variable to get actual reaction times 
+  mutate(
+    tau = factor(
+      timing,
+      levels = c(-1, 1000, 5000),
+      labels = c("control", "1s", "5s")
+    ),
+    diagnosis_rt = diagnosis_rt / 1000, # convert into seconds
+    conf_rt = conf_rt / 1000 # convert into seconds 
+  )
+
+# note on the timeout variable and associated reaction time: 
+# If timeout happens (in one of the two time pressure conditions), the recorded reaction time only counts the time after the timeout (so, additional to the 1000 or 5000 ms). As preregistered, participants were still allowed to answer the questions after the timeout when the picture was no longer visible. To calculate the correct reaction times for trials with timeout, we thus need to add the value to the condition-specific `timing` variable. 
+
+# did calculating the diagnosis_rt work?
+tmp <- trials %>%
+  filter(timeout == T) %>%
+  dplyr::select(anon_ID, diagnosis_rt, timing) %>%
+  mutate(correct = diagnosis_rt >= timing / 1000)
+
+assert_that(all(tmp$correct == T)) # yes, worked
+
+# are there trials that are not classified as timeout but where rt is larger than the condition-specific time limit? 
+tmp <- trials %>%
+  filter(timeout == F, tau != "control") %>%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %>%
+  mutate(correct = diagnosis_rt < timing / 1000)
+
+validate_that(all(tmp$correct == T)) # (side note: here we use validate_that() instead of assert_that() as the code would otherwise stop running)
+# Yes, the error message tells us that this is the case. The reason for this is that there are some small uncertainties in the recording (such that in some cases timeout was not recorded as long as the rt was below 0.2s above the time limit). 
+
+# we can see that if we correct with an epsilon of 0.2, everything is fine: 
+eps = 0.2
+tmp <- trials %>%
+  filter(timeout == F, tau != "control") %>%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %>%
+  mutate(correct = diagnosis_rt < timing / 1000 + eps)
+
+assert_that(all(tmp$correct == T)) 
+
+# While this would not by itself be a problem, it would be best if the timeout variable was consistent (here we are concerned with the cases where timeout has not been registered but where actually the rt was slightly above the time limit).
+# We will therefore now calculate it directly from `diagnosis_rt`: 
+trials <- trials %>%
+  mutate(
+    timeout_old = timeout,
+    timeout = case_when(
+      tau == "1s" & diagnosis_rt > 1 ~ TRUE,
+      tau == "5s" & diagnosis_rt > 5 ~ TRUE,
+      TRUE ~ FALSE
+    )
+  )
+
+tmp <- trials %>%
+  filter(timeout == T) %>%
+  dplyr::select(anon_ID, diagnosis_rt, timing) %>%
+  mutate(correct = diagnosis_rt >= timing / 1000)
+
+assert_that(all(tmp$correct == T)) 
+
+eps = 0
+tmp <- trials %>%
+  filter(timeout == F, tau != "control") %>%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %>%
+  mutate(correct = diagnosis_rt <= timing / 1000 + eps)
+
+assert_that(all(tmp$correct == T))
+# now it is consistent (also with an epsilon of 0)
+
+
+
+trials <- trials %>%
+  group_by(ID, index) %>%
+  dplyr::select(-c(path, response, malign, trial_index, counter, timing))
+
+# exclude
+# 1. response time of the diagnosis is less than 200ms or higher than 30s, and/or
+# 2. response time of the confidence judgment is less than 200ms or higher than 30s.
+trials <- trials %>%
+  filter(diagnosis_rt > 200 / 1000 & diagnosis_rt < 30000 / 1000) %>%
+  filter(conf_rt > 200 / 1000 & conf_rt < 30000 / 1000)
+
+# exclude participant in following cases
+# 1. If a participant always reports the same confidence rating for all images.
+# 2. If a participant classifies every image to the same class (i.e., either always benign or always malignant).
+
+# update other (O)
+O <- trials %>%
+  group_by(ID) %>%
+  filter(all(first(conf) == conf)) %>%
+  full_join(O) %>%
+  unique()
+
+O <- trials %>%
+  group_by(ID) %>%
+  filter(all(first(diagnosis) == diagnosis)) %>%
+  full_join(O) %>%
+  unique()
+
+disposition_code <- disposition_code %>%
+  filter(anon_ID %in% O$anon_ID) %>%
+  mutate(code = "O") %>%
+  full_join(disposition_code, by = "anon_ID") %>%
+  mutate(code = coalesce(code.x, code.y)) %>%
+  dplyr::select(c(anon_ID, code))
+
+
+#update trials
+trials <- trials %>%
+  group_by(ID) %>%
+  filter(!all(first(conf, na_rm = TRUE) == conf)) %>% # remove participants who always indicated same confidence 
+  # "na_rm = TRUE" as otherwise 1 participant with NA as a 
+  # first confidence rating would have been removed here
+  filter(!all(first(diagnosis) == diagnosis)) %>% # remove participants who always indicated same diagnosis response  
+  ungroup()
+
+curr <- tibble(anon_ID = unique(trials$anon_ID))
+#update ids
+ids <- ids %>%
+  right_join(curr)
+
+I = ids$anon_ID
+
+disposition_code <- disposition_code %>%
+  filter(anon_ID %in% I) %>%
+  mutate(code = "I") %>%
+  full_join(disposition_code, by = "anon_ID") %>%
+  mutate(code = coalesce(code.x, code.y)) %>%
+  dplyr::select(c(anon_ID, code))
+
+print(disposition_code$anon_ID[is.na(disposition_code$code)])
+validate_that(all(!is.na(disposition_code$code)))
+
+# update participants
+participants <- participants %>%
+  right_join(ids)
+
+
+taus <- trials %>%
+  group_by(ID) %>%
+  dplyr::select(ID, anon_ID, tau) %>%
+  unique()
+
+ids <- ids %>%
+  full_join(taus)
+
+assert_that(all(!is.na(ids$tau)))
+
+```
+
+
+
+
+
+```{r instruction_df}
+# set array of introductions
+# add new instructions here
+
+instructions = c(
+  "welcome",
+  "prequisites",
+  "fullscreen",
+  "quest_intro",
+  "quest_outro",
+  "diagnosis_explanation",
+  "conf_explanation",
+  "conf_training",
+  "block_trial_info",
+  "info_block1",
+  "break_blockend1",
+  "info_block2",
+  "break_blockend2",
+  "info_block3",
+  "blockend3"
+)
+
+
+questionnaire = c(
+  "age",
+  "gender",
+  "profession",
+  "position",
+  "working_environment",
+  "experience",
+  "number_patients",
+  "color_blindness"
+)
+
+conf_training = c("no_idea", "sure", "eighty")
+
+
+i <- raw %>%
+  dplyr::select(c(
+    anon_ID,
+    ID,
+    rt,
+    key_press,
+    trial_index,
+    counter,
+    trial_type,
+    frage,
+    date
+  )) %>%
+  right_join(ids) %>%
+  filter((
+    trial_type == 'text' |
+      trial_type == 'survey-text' |
+      trial_type == 'survey-multi-choice' |
+      trial_type == 'survey-multi-custom'
+  ) &
+    (key_press == 32 | key_press == 0 | !is.na(frage))
+  ) %>%
+  group_by(ID) %>%
+  mutate(
+    type = case_when(
+      trial_type == 'text' & key_press == 32 ~ 'instruction',
+      trial_type == 'text' &
+        key_press == 0 ~ 'instruction',
+      trial_type == 'text' &
+        key_press != 32 & key_press != 0 ~ 'conf_training',
+      trial_type == 'survey-text' |
+        trial_type == 'survey-multi-choice' |
+        trial_type == 'survey-multi-custom' ~ 'questionnaire'
+    )
+  )
+
+assert_that(all(!is.na(i$trial_type)))
+
+# some participants answered part of the introduction twice with same ID... --> keep most recent ones
+# for one participant the very first index was not saved.
+tmp <- i %>%
+  filter(type == 'instruction') %>%
+  group_by(anon_ID) %>%
+  mutate(n = n()) %>%
+  group_by(ID, trial_index) %>%
+  slice(which.max(date)) %>%
+  group_by(anon_ID) %>%
+  mutate(n = n())
+
+print(unique(tmp$n))
+
+i <- tmp %>%
+  filter(n == length(instructions)) %>%
+  mutate(keyword = instructions) %>%
+  dplyr::select(ID, rt, keyword, type, n) %>%
+  full_join(i)
+
+i <- tmp %>%
+  filter(n == 14) %>%
+  group_by(anon_ID) %>%
+  mutate(keyword = instructions[-1]) %>%
+  dplyr::select(ID, rt, keyword, type, n) %>%
+  full_join(i) %>%
+  group_by(ID) %>%
+  arrange(ID, trial_index) %>%
+  filter((type == 'instruction' & !is.na(keyword)) | type != 'instruction')
+
+assert_that(all(!is.na(i$keyword[i$type == 'instruction'])))
+
+i <- i %>%
+  filter(type != 'instruction') %>%
+  mutate(
+    keyword = case_when(
+      frage == 'Alter' ~ 'age',
+      frage == 'Geschlecht' ~ 'gender',
+      frage == 'Beruf' ~ 'profession',
+      frage == 'board-certified' ~ 'position',
+      frage == 'environment' ~ 'working_environment',
+      frage == 'yearsInDermoscopy' ~ 'experience',
+      frage == 'patientFrequency' ~ 'number_patients',
+      frage == 'colorBlind' ~ 'color_blindness',
+      frage == 'unsicher' ~ 'no_idea',
+      frage == 'sehrSicher' ~ 'sure',
+      frage == 'fastsicher' ~ 'eighty',
+      TRUE ~ 'nan'
+    )
+  ) %>%
+  full_join(i) %>%
+  group_by(ID) %>%
+  arrange(ID, trial_index) %>%
+  filter(!(is.na(keyword) & type != 'instruction'))
+
+
+print(unique(i$anon_ID))
+print(ids$anon_ID)
+
+print(length(unique(i$anon_ID)))
+print(length(ids$anon_ID))
+print(length(I))
+
+assert_that(all(i$ID %in% ids$ID))
+assert_that(all(i$anon_ID %in% ids$anon_ID))
+
+i <- ungroup(i)
+
+```
+
+
+
+# Participants df
+
+```{r participants}
+participants <- participants %>%
+  ungroup %>%
+  dplyr::select(
+    anon_ID,
+    patient_freq,
+    years_in_dermoscopy,
+    gender,
+    age,
+    profession,
+    position,
+    environment
+  ) %>%
+  type_convert()
+
+```
+
+
+
+# Experience index
+
+```{r experience_index}
+# create experience index based on years in dermoscopy and patient frequency
+
+# create the percentile ranks
+participants <- participants %>%
+  mutate(
+    years_in_dermoscopy_prank = percent_rank(years_in_dermoscopy),
+    patient_freq_prank = percent_rank(patient_freq),
+    .after = anon_ID
+  ) %>%
+  assert(within_bounds(0, 1),
+         years_in_dermoscopy_prank,
+         patient_freq_prank)
+
+validate_that(all(!is.na(participants$patient_freq_prank)))
+validate_that(all(!is.na(participants$years_in_dermoscopy_prank)))
+# one NA in `years_in_dermoscopy_prank`
+
+# check for correlation between years in dermoscopy and patient frequency
+# from the updated pre-reg: 
+# >  If the two variables do not correlate at least moderately, we will use only the variable that is more predictive of performance in the control group. 
+
+
+# Spearman correlations between years in dermoscopy and patient frequency
+cor.test(participants$years_in_dermoscopy,
+         participants$patient_freq,
+         method = "spearman")
+cor.test(participants$years_in_dermoscopy_prank,
+         participants$patient_freq_prank,
+         method = "spearman")
+# should be (roughly) the same based on the raw values and the percentile ranks
+# (up to maybe some technical details, such as how ties are handled).
+
+# -> moderate correlation, so we can create an experience index
+
+
+# calculate experience index
+participants <- participants %>%
+  rowwise() %>%
+  mutate(experience = mean(c_across(
+    c("years_in_dermoscopy_prank", "patient_freq_prank")
+  ), na.rm = TRUE),
+  .after = anon_ID)
+#View(participants)
+
+```
+
+
+
+# Combine & enrich
+
+```{r combine}
+# ensure that the set of IDs is identical
+trials |> 
+  anti_join(participants, by = "anon_ID") |> 
+  nrow() |> 
+  expect_equal(0)
+
+participants |>
+  anti_join(trials, by = "anon_ID") |> 
+  nrow() |> 
+  expect_equal(0)
+
+trials_participants <- inner_join(trials, participants, by = "anon_ID") |> 
+  type_convert()
+glimpse(trials_participants)
+
+```
+
+
+```{r trials_participants}
+# Re-arrange & rename variables
+trials_participants <- trials_participants |> 
+  select(
+    id = anon_ID,
+    tau,
+    item_id = stimuli,
+    item_position = index,
+    acc_zalaudek, 
+    class,
+    diagnosis,
+    diagnosis_rt,
+    conf,
+    conf_rt,
+    timeout,
+    is_fullscreen,
+    experience,
+    ys_dermoscopy = years_in_dermoscopy,
+    ys_dermoscopy_pr = years_in_dermoscopy_prank,
+    patient_freq,
+    patient_freq_pr = patient_freq_prank,
+    profession,
+    position,
+    environment,
+    age,
+    gender
+    )
+
+```
+
+
+```{r trials_participants_enrich}
+trials_participants <- trials_participants |>
+  mutate(
+    diagnosis_acc = (class == diagnosis),
+    .before = diagnosis
+  ) |> 
+  mutate(
+    # 0.5-center the experience index as preregistered
+    experience_c = experience - 0.5,
+    .after = experience
+  ) |> 
+  mutate(
+    # create numeric response variable (with 0 as lower boundary and 1 as upper boundary)
+    diagnosis_num = as.numeric(diagnosis),
+    .after = diagnosis
+  ) |> 
+  mutate(
+    # recode as proportion who misdiagnosed a case
+    item_diff = 1 - acc_zalaudek,
+    .after = acc_zalaudek
+  ) |> 
+  select(-acc_zalaudek) |> 
+  mutate(
+    # mean center
+    item_diff_c = item_diff - mean(item_diff, na.rm = TRUE),
+    .after = item_diff
+  )
+
+
+# contrast code class
+contrasts(trials_participants$class) # before recoding
+contrasts(trials_participants$class) <- -contr.sum(2, contrasts = TRUE, sparse = FALSE) / 2
+contrasts(trials_participants$class) # after recoding
+
+```
+
+
+
+# Export data
+
+```{r subset_IDs}
+# This is the fixed subset of 20% participants
+subset_IDs <- c(
+  "cf1bb99a2f24ca52648ccb1edfb71054",
+  "5bfc74d3a890bd91e69955cd6a29ae06",
+  "5bd4773fde634156be50fcc4cd2fd340",
+  "d9db65b41b685fb42430faf6f4be3234",
+  "eee60cb55821c8fc9dbfc96fa9de4f66",
+  "4f5c9a02ebd38b58bf216339993cf5ca",
+  "d7215aeda8f8b82d323e1c19c5da9d4d",
+  "68400caa73212e65709a737f561e3cd3",
+  "d43872f9c23f4ce38ab9d0b0bbd17d6e",
+  "bdbbcb4ce9b913db06623d0c147efc65",
+  "9c6ce1c9186ba2f4c0230f6cb9ca2f24",
+  "d690ca8385e6d9f1e76c77465a711c8e",
+  "cf8aaa1f0452956bfc3d7dbc9a97ccf9",
+  "9a687d5b82ba4d9a6e020e51af48d731",
+  "998b2ffcf724227ed428b642726cc92d",
+  "dab17a0ff586ac34ab111cd61edae1b8",
+  "c79d12cb8cff9a392838b9935b491a88",
+  "d40456294522505af11863575118c7d2",
+  "c3fc152edeed8b2cdb5bf37fca78a8ae",
+  "f379fd939266c0e29b454be6651999d3",
+  "626613088bb3103279e4ea3ed5e4c0ae",
+  "4c02b34763ef8190ae9c56f8f611c20b",
+  "1a6b61bef7eacd4455967aab13797e4a",
+  "f27cd2bfcd2866cb984a9b2a001a873c",
+  "5ee0271e775258ac6137cc272f50f934",
+  "357ee8381a4566d0df8010d674ce51f4",
+  "68ad26ae786211c4edb20a11715bfac6",
+  "6021a80ba04bcf3c39f66f531862b399",
+  "5dc0097e389526b39ac89e2be9cb4b6b",
+  "de3309b4e6901448d835566ab9fd13d3",
+  "00547c545386776accc10cd401a1a844",
+  "e47fd3f2415fc71c35fc0ec900b3a339",
+  "7e23949d6bce782c64c8b52a76a45a97",
+  "688fcaa7e0958724d6ebf80556316ee2",
+  "373bd399721954385ca58f2a2940c307",
+  "6ced99c15514e783bdbb5f569ebdb079"
+)
+
+```
+
+
+```{r export}
+### export processed data
+
+# comment out this line below for final analyses
+trials_participants <- filter(trials_participants, id %in% subset_IDs)
+
+write_tsv(trials_participants, here("output/data/dat.tsv"))
+write_rds(trials_participants, here("output/data/dat.rds"), compress = "gz")
+
+```

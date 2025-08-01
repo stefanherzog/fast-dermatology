@@ -1,0 +1,14 @@
+---
+title: "Modeling discrimination ability and evidence accumulation of dermatologists under time pressure"
+output:
+  workflowr::wflow_html:
+    toc: true
+    code_folding: hide
+    fig_width: 5
+    fig_height: 3.5
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r child="README.md"}
+```

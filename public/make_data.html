@@ -1,0 +1,2870 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Make data</title>
+
+<script src="site_libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Fast dermatology</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="make_data.html">Make data</a>
+</li>
+<li>
+  <a href="models_run.html">Run models</a>
+</li>
+<li>
+  <a href="hypotheses.html">Hypotheses testing</a>
+</li>
+<li>
+  <a href="https://https://arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology">
+    <span class="fa fa-gitlab"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Make data</h1>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2025-08-01
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>fast-dermatology/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20180706code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20180706)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20180706code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20180706)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Ignored files:
+    Ignored:    .DS_Store
+    Ignored:    .Rhistory
+    Ignored:    .Rproj.user/
+    Ignored:    analysis/.DS_Store
+    Ignored:    output/.DS_Store
+    Ignored:    output/models/.DS_Store
+
+Unstaged changes:
+    Modified:   _workflowr.R
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/make_data.Rmd</code>) and HTML
+(<code>public/make_data.html</code>) files. If you’ve configured a
+remote Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/make_data.html" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+<td>
+uodate website
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/analysis/make_data.Rmd" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/make_data.html" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/analysis/make_data.Rmd" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/make_data.html" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/ac8bd9f09c1c31affa7b13fac91db9c01752f30d/analysis/make_data.Rmd" target="_blank">ac8bd9f</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+small change in make_data.Rmd (change from assert_that() to
+validate_that() in one line)
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2fdef734fa8f70979a503ab8fe0c3dc02aa4246c/analysis/make_data.Rmd" target="_blank">2fdef73</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+finalize <code>make_data.Rmd</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/95339680b66ce05aeed0ff8abad1a5ca335a9122/analysis/make_data.Rmd" target="_blank">9533968</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+process make_data
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/7e043aebff77369b1ba554c453b90b20fea397ae/analysis/make_data.Rmd" target="_blank">7e043ae</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-28
+</td>
+<td>
+clean make_data
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/aed366a1d842a505786818dbb7c2030eae216464/analysis/make_data.Rmd" target="_blank">aed366a</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-28
+</td>
+<td>
+make_data: Drop <code>new_ID</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/f1fead650758404d4b361569118c99c756e4829e/analysis/make_data.Rmd" target="_blank">f1fead6</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-28
+</td>
+<td>
+move reaction time code to a code snippet in <code>resources</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/aeff74291c319767aa37179583b1d89da08186ee/analysis/make_data.Rmd" target="_blank">aeff742</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+enrich combined data frame
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/65ba6f7e9ffe34b0bf73c58b95e1d93ce6df3a64/analysis/make_data.Rmd" target="_blank">65ba6f7</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+streamline make data pipeline
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/95d059dcb0a1c2203c4331e08113334128ed8e71/analysis/make_data.Rmd" target="_blank">95d059d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+Restructure make data pipeline: fix more paths &amp; more
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/d74f75bed9685e8d6a186ef356df72ea5612fd1e/analysis/make_data.Rmd" target="_blank">d74f75b</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+Restructure make data pipeline: fix paths &amp; improve doc
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/fd5102fedd31b4b6d540aa67f7d73e9b5c4e407a/analysis/make_data.Rmd" target="_blank">fd5102f</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+Make <code>resources</code> folder less messy
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/8b60630ddeee978dc233696f705edc4eaf1cd339/analysis/make_data.Rmd" target="_blank">8b60630</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+Restructure make data pipeline
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/63538daa9f6d37dc98d6a82be1e17789ecc7336a/analysis/make_data.Rmd" target="_blank">63538da</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-25
+</td>
+<td>
+make_data.Rmd: doc
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/8c62586ec362cf953827543be02693ad3059241a/analysis/make_data.Rmd" target="_blank">8c62586</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-21
+</td>
+<td>
+preproc: add comments &amp; move legacy files
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/d2a50baa03ddedaef96f2085929e684621979457/analysis/make_data.Rmd" target="_blank">d2a50ba</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-21
+</td>
+<td>
+make_data.Rmd: cosmetic changes
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/6c11f67da0b637dcc0a9955c7528113349a1cb71/analysis/make_data.Rmd" target="_blank">6c11f67</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-20
+</td>
+<td>
+add default knitr options in YAML header
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/make_data.html" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+<td>
+update website
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/make_data.html" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/fc7f989e484134169bd818fdf8a8fc66e9701419/analysis/make_data.Rmd" target="_blank">fc7f989</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-08-31
+</td>
+<td>
+Minor changes (e.g., changed variable naming) in
+<code>make_data.Rmd</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/163e14334c3d304b53fe719247e8affbe20adc8f/analysis/make_data.Rmd" target="_blank">163e143</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2024-08-12
+</td>
+<td>
+Resolved some issues in "make_data.Rmd" and added a section at the
+bottom where "data_modeling" is being created
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/3111c5bc5fddd82a996c911ca666e7a60a5cb309/analysis/make_data.Rmd" target="_blank">3111c5b</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-12-15
+</td>
+<td>
+make_data: export <code>years_as_dermatologist</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/8069b5211c8b1828c8514f63c975df2d53ff3f13/analysis/make_data.Rmd" target="_blank">8069b52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-11-08
+</td>
+<td>
+update site structure &amp; layouting
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/c6cdaa5995560154e71676689178cd4155701335/analysis/make_data.Rmd" target="_blank">c6cdaa5</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-11-07
+</td>
+<td>
+create experience index
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/922c03e0fd220141a1401a058c212c725f6a3a21/analysis/make_data.Rmd" target="_blank">922c03e</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-11-06
+</td>
+<td>
+make_data.Rmd: update to later version preproc_main.R
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/56b2bdac8386a2fd1933bf5e65c19b193f10a11c/analysis/make_data.Rmd" target="_blank">56b2bda</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-09-29
+</td>
+<td>
+add make_data.Rmd
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<div id="setup" class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Setup</h1>
+<pre class="r"><code># load packages
+if (!require(&quot;pacman&quot;)) install.packages(&quot;pacman&quot;); library(pacman)
+
+p_load(
+  here,
+  sessioninfo,
+  workflowr,
+  assertr,
+  testthat,
+  assertthat,
+  tidyverse,
+  readxl,
+  cowplot,
+  brms,
+  RWiener,
+  tidybayes
+)
+
+# load R scripts
+source(here(&quot;code/plotting.R&quot;))
+
+
+# global ggplot theming
+theme_set(theme_minimal_grid())
+theme_update(
+  strip.text = element_text(face = &quot;bold&quot;),
+  panel.grid.minor = element_line(),
+  panel.spacing = unit(.5, &quot;cm&quot;)
+)
+
+
+# knitr global/default settings
+knitr::opts_chunk$set(
+  echo = TRUE,
+  message = FALSE,
+  warning = TRUE,
+  autodep = TRUE,
+  cache = FALSE
+)
+
+
+# save session info
+session_info(pkgs = &quot;attached&quot;) %&gt;%
+  write_lines(here(&quot;output/_session_info.txt&quot;))</code></pre>
+</div>
+<div id="load-data" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Load data</h1>
+<pre class="r"><code>raw &lt;- read_csv(here(&quot;data/raw_anon.csv&quot;))
+glimpse(raw)</code></pre>
+<pre><code>Rows: 38,253
+Columns: 25
+$ ID                 &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …
+$ rt                 &lt;dbl&gt; 2706, 3197, 1130, 2467, 3614, 2124, 2130, 2185, 210…
+$ Bild               &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
+$ key_press          &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ malign             &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ trial_index        &lt;dbl&gt; 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 1…
+$ trial_type         &lt;chr&gt; &quot;text&quot;, &quot;text&quot;, &quot;text&quot;, &quot;text&quot;, &quot;survey-text&quot;, &quot;sur…
+$ responses          &lt;chr&gt; NA, NA, NA, NA, &quot;{\&quot;Q0\&quot;:\&quot;50\&quot;}&quot;, &quot;{\&quot;Q0\&quot;:\&quot;femal…
+$ frage              &lt;chr&gt; NA, NA, NA, NA, &quot;Alter&quot;, &quot;Geschlecht&quot;, &quot;Beruf&quot;, &quot;bo…
+$ counter            &lt;dbl&gt; 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, …
+$ date               &lt;dttm&gt; 2018-07-24 17:19:42, 2018-07-24 17:19:47, 2018-07-…
+$ timeout            &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ browserName        &lt;chr&gt; &quot;Chrome&quot;, &quot;Chrome&quot;, &quot;Chrome&quot;, &quot;Chrome&quot;, &quot;Chrome&quot;, &quot;…
+$ fullVersion        &lt;chr&gt; &quot;67.0.3396.99&quot;, &quot;67.0.3396.99&quot;, &quot;67.0.3396.99&quot;, &quot;67…
+$ majorVersion       &lt;dbl&gt; 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67, 67,…
+$ navigatorAppName   &lt;chr&gt; &quot;Netscape&quot;, &quot;Netscape&quot;, &quot;Netscape&quot;, &quot;Netscape&quot;, &quot;Ne…
+$ navigatorUserAgent &lt;chr&gt; &quot;Mozilla/5.0 (Windows NT 6.1; Win64; x64) AppleWebK…
+$ windowWidth        &lt;dbl&gt; 1920, 0, 0, 1920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ windowHeight       &lt;dbl&gt; 987, 0, 0, 987, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 98…
+$ isFullScreen       &lt;dbl&gt; 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ documentWidth      &lt;dbl&gt; 1920, 0, 0, 1920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ documentHeight     &lt;dbl&gt; 987, 0, 0, 987, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 98…
+$ screenWidth        &lt;dbl&gt; 1920, 0, 0, 1920, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ screenHeight       &lt;dbl&gt; 1080, 0, 0, 1080, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
+$ anon_ID            &lt;chr&gt; &quot;aaeeccbfb703972c6af092bc15c53fc7&quot;, &quot;aaeeccbfb70397…</code></pre>
+<pre class="r"><code>id_table &lt;- read_csv(here(&quot;data/id_table_anon.csv&quot;))
+glimpse(id_table)</code></pre>
+<pre><code>Rows: 719
+Columns: 4
+$ ts      &lt;dttm&gt; 2018-07-24 17:12:21, 2018-07-24 17:13:40, 2018-07-24 17:18:47…
+$ id      &lt;chr&gt; &quot;NULL&quot;, &quot;NULL&quot;, &quot;1&quot;, &quot;2&quot;, &quot;NULL&quot;, &quot;2&quot;, &quot;3&quot;, &quot;NULL&quot;, &quot;NULL&quot;, &quot;N…
+$ flag    &lt;chr&gt; NA, NA, &quot;completed&quot;, &quot;completed&quot;, NA, &quot;completed&quot;, &quot;completed&quot;…
+$ anon_ID &lt;chr&gt; &quot;ff8db07d520c949006b9ddad9d57d8ae&quot;, &quot;7cb0dbc345f984618b75ce155…</code></pre>
+<pre class="r"><code>expstr &lt;- read_csv2(here(&quot;data/expstructure.csv&quot;))
+glimpse(expstr)</code></pre>
+<pre><code>Rows: 94,667
+Columns: 10
+$ ID                    &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …
+$ path                  &lt;chr&gt; &quot;instructions&quot;, &quot;insert&quot;, &quot;instructions&quot;, &quot;inser…
+$ timing                &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, -1, -1, …
+$ instructionUnderImage &lt;chr&gt; &quot;Welcome to this experiment on skin cancer diagn…
+$ feedback              &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, &quot;This wa…
+$ malign                &lt;lgl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, FALSE, T…
+$ trialIndex            &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ block                 &lt;dbl&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, …
+$ responseTime          &lt;dbl&gt; -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, …
+$ warning               &lt;chr&gt; NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, &quot;Unfortu…</code></pre>
+<pre class="r"><code>item_sets &lt;- read_csv(here(&quot;data/item_sets.csv&quot;))
+glimpse(item_sets)</code></pre>
+<pre><code>Rows: 150
+Columns: 4
+$ stimuli      &lt;dbl&gt; 94, 19, 65, 116, 152, 41, 158, 115, 85, 82, 106, 50, 109,…
+$ class        &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, F…
+$ acc_zalaudek &lt;dbl&gt; 1.0000000, 0.9852941, 0.9811321, 0.9583333, 0.9347826, 0.…
+$ set          &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, …</code></pre>
+</div>
+<div id="general-preparations-ids-disposition-codes-and-more"
+class="section level1" number="3">
+<h1><span class="header-section-number">3</span> General preparations:
+IDs, disposition codes, and more</h1>
+<pre class="r"><code>id_table &lt;- id_table %&gt;%
+  mutate(ID = as.integer(id)) %&gt;%
+  select(-c(id))</code></pre>
+<pre><code>Warning: There was 1 warning in `mutate()`.
+ℹ In argument: `ID = as.integer(id)`.
+Caused by warning:
+! NAs introduced by coercion</code></pre>
+<pre class="r"><code># `NULL` in `id` get converted to &quot;NAs&quot; in `ID`, which is OK
+
+
+# get all anonymized Harris IDs
+disposition_code &lt;- id_table %&gt;%
+  select(anon_ID) %&gt;%
+  distinct()
+
+# number of distinct anonymized Harris IDs
+print(nrow(disposition_code))</code></pre>
+<pre><code>[1] 376</code></pre>
+<pre class="r"><code># get all anonymized Harris IDs that completed the experiment at least once
+completed_anon_IDs &lt;- id_table %&gt;%
+  filter(flag == &quot;completed&quot;) %&gt;%
+  dplyr::select(anon_ID) %&gt;%
+  distinct()
+
+# number of anonymized Harris IDs with at least one completion
+print(nrow(completed_anon_IDs))</code></pre>
+<pre><code>[1] 203</code></pre>
+<pre class="r"><code># get number of attempts assigned to one anonymized Harris ID (= one person)
+dat &lt;- raw %&gt;%
+  select(anon_ID, ID, Bild, date, trial_index, frage, counter) %&gt;%
+  group_by(anon_ID, ID) %&gt;%
+  filter(!is.na(anon_ID), !is.na(ID), !is.na(Bild)) %&gt;%
+  arrange(counter) %&gt;%
+  mutate(n = n()) %&gt;%
+  select(anon_ID, ID, n) %&gt;%
+  unique() %&gt;%
+  full_join(id_table) %&gt;%
+  select(-ts) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(attempts = n()) %&gt;%
+  group_by(anon_ID) %&gt;%
+  arrange(anon_ID, ID) %&gt;%
+  mutate(n_attempt = row_number())
+
+# there are two `anon_ID`s (b550b3923185a399ca98b8c172a149c4 &amp; c4153421093afabf6cee08a68d639238) that
+# both have an `ID` of &quot;2&quot;.
+# This should not be a problem as they indeed seem to be different people, see:
+raw %&gt;%
+  dplyr::select(c(anon_ID, ID, navigatorUserAgent)) %&gt;%
+  filter(ID == 2) %&gt;%
+  distinct()</code></pre>
+<pre><code># A tibble: 2 × 3
+  anon_ID                             ID navigatorUserAgent                     
+  &lt;chr&gt;                            &lt;dbl&gt; &lt;chr&gt;                                  
+1 c4153421093afabf6cee08a68d639238     2 Mozilla/5.0 (Macintosh; Intel Mac OS X…
+2 b550b3923185a399ca98b8c172a149c4     2 Mozilla/5.0 (Macintosh; Intel Mac OS X…</code></pre>
+<pre class="r"><code># check if, how often and in which attempt the experiment was completed
+dat &lt;- dat %&gt;%
+  filter(flag == &quot;completed&quot;) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(completes = n(), n_complete = row_number()) %&gt;%
+  full_join(dat) %&gt;%
+  fill(completes) %&gt;%
+  fill(completes, .direction = &quot;up&quot;)
+
+# make validity/sanity checks
+tmp &lt;- dat %&gt;%
+  select(anon_ID, completes) %&gt;%
+  unique()
+assert_that(nrow(tmp) == length(unique(dat$anon_ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>tmp &lt;- dat %&gt;%
+  filter(n_complete == n_attempt)
+assert_that(length(unique(tmp$flag)) == 1)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(unique(tmp$flag) == &quot;completed&quot;)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># check in which attempt anon_ID completed experiment for the first time
+# check if first block was started in every attempt (n=[1,2,3] --&gt; only test image seen)
+dat &lt;- dat %&gt;%
+  filter(flag == &quot;completed&quot;) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(first_comp = min(n_attempt)) %&gt;%
+  full_join(dat) %&gt;%
+  fill(first_comp) %&gt;%
+  fill(first_comp, .direction = &quot;up&quot;) %&gt;%
+  mutate(first_block_started = ifelse(is.na(n), FALSE, n &gt; 4))
+
+tmp &lt;- dat %&gt;%
+  dplyr::select(anon_ID, first_comp) %&gt;%
+  unique()
+assert_that(nrow(tmp) == length(unique(dat$anon_ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>tmp &lt;- dat %&gt;%
+  filter(first_comp == n_attempt)
+assert_that(length(unique(tmp$flag)) == 1)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(unique(tmp$flag) == &quot;completed&quot;)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># number of images presented: 3 training img + 25 per block --&gt; 3 + 3*25 = 78
+tmp &lt;- expstr %&gt;%
+  filter(ID == 1, grepl(&quot;img/&quot;, path))
+
+n_images_total = nrow(tmp)
+assert_that(n_images_total == 78)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>tmp &lt;- dat %&gt;%
+  filter(
+    first_comp == 1,
+    n_attempt == 1,
+    n_complete == 1,
+    first_block_started == T,
+    n == n_images_total
+  )
+assert_that(length(unique(tmp$flag)) == 1)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(unique(tmp$flag) == &quot;completed&quot;)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>tmp &lt;- dat %&gt;%
+  filter(
+    first_comp &gt; 1,
+    n_attempt == first_comp,
+    first_block_started == T,
+    n_complete == 1,
+    n == n_images_total,
+    all(!first_block_started[n_attempt &lt; first_comp])
+  )
+
+assert_that(length(unique(tmp$flag)) == 1)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(unique(tmp$flag) == &quot;completed&quot;)</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># only keep data of attempt of anon_ID if first attempt was completed (only keep this one) or
+# keep completed attempt if attempts before it didn&#39;t start first block
+dat &lt;- dat %&gt;%
+  mutate(
+    keep = case_when(
+      first_comp == 1 &amp;
+        n_attempt == 1 &amp;
+        n == n_images_total ~ TRUE,
+      # first attempt completed
+      first_comp &gt; 1 &amp;
+        n_attempt == first_comp  &amp;
+        n == n_images_total &amp;
+        all(!first_block_started[n_attempt &lt; first_comp]) ~ TRUE # attempts before first completed did not start block 1
+      # durations longer than 90 mins are excluded later!
+      # colorblind excluded later!
+    ),
+    other = case_when(
+      first_comp &gt; 1 &amp;
+        n_attempt == first_comp &amp;
+        any(first_block_started[n_attempt &lt; first_comp]) ~ TRUE
+    )
+  )
+
+
+ids &lt;- dat %&gt;%
+  filter(keep == TRUE) %&gt;%
+  select(anon_ID, ID)
+
+
+# test for anonymized Harris IDs that have the same `ID`:
+tmp &lt;- ids %&gt;%
+  group_by(ID) %&gt;%
+  summarize(n = n()) %&gt;%
+  ungroup()
+table(tmp$n)</code></pre>
+<pre><code>
+  1   2 
+192   1 </code></pre>
+<pre class="r"><code># only the case for one ID (&quot;2&quot;, already mentioned above)
+
+
+
+
+#disposition codes
+#P - partial interviews
+P &lt;- dat %&gt;%
+  filter(n &gt; 3 &amp; n &lt; 78) %&gt;% 
+  select(c(anon_ID)) %&gt;%
+  anti_join(ids) %&gt;%
+  distinct()
+
+assert_that(all(!P$anon_ID %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># Add code &quot;P&quot; to disposition_code df
+disposition_code &lt;- disposition_code %&gt;%
+  filter(anon_ID %in% P$anon_ID) %&gt;%
+  mutate(code = &quot;P&quot;) %&gt;%
+  full_join(disposition_code)
+
+print(unique(disposition_code$code))</code></pre>
+<pre><code>[1] &quot;P&quot; NA </code></pre>
+<pre class="r"><code># breakoff (not reached block 1)
+breakoff &lt;- dat %&gt;%
+  filter(n &lt;= 3 | is.na(n) &amp; !is.na(ID)) %&gt;%
+  dplyr::select(anon_ID) %&gt;%
+  anti_join((ids)) %&gt;%
+  unique()
+
+assert_that(all(!breakoff$anon_ID %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># R - refusal (not accepted consent-form) and breakoff
+R &lt;- id_table %&gt;%
+  filter(!is.na(anon_ID) &amp; is.na(ID)) %&gt;%
+  dplyr::select(anon_ID) %&gt;%
+  anti_join((ids)) %&gt;%
+  unique() %&gt;%
+  full_join(breakoff) %&gt;%
+  unique()
+
+assert_that(all(!R$anon_ID %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>print(length(is.na(disposition_code$code) == TRUE))</code></pre>
+<pre><code>[1] 376</code></pre>
+<pre class="r"><code>disposition_code &lt;- disposition_code %&gt;%
+  filter(anon_ID %in% R$anon_ID) %&gt;%
+  mutate(code = &quot;R&quot;) %&gt;%
+  full_join(disposition_code, by = &quot;anon_ID&quot;) %&gt;%
+  mutate(code = coalesce(code.x, code.y)) %&gt;%
+  dplyr::select(c(anon_ID, code))
+
+print(unique(disposition_code$code))</code></pre>
+<pre><code>[1] &quot;R&quot; &quot;P&quot; NA </code></pre>
+<pre class="r"><code>print(length(is.na(disposition_code$code) == T))</code></pre>
+<pre><code>[1] 376</code></pre>
+<pre class="r"><code># O - other; 
+# excluded participants because they started the experiment several times 
+# before their first completion, or because they took more than 90 minutes 
+# to complete 90 minutes added later
+O &lt;- dat %&gt;%
+  filter(other == TRUE) %&gt;%
+  dplyr::select(anon_ID) %&gt;%
+  unique()
+
+assert_that(all(!O$anon_ID %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+</div>
+<div id="participants" class="section level1" number="4">
+<h1><span class="header-section-number">4</span> Participants</h1>
+<pre class="r"><code>p &lt;- raw %&gt;%
+  dplyr::select(
+    anon_ID,
+    ID,
+    counter,
+    trial_index,
+    date,
+    browserName,
+    fullVersion,
+    majorVersion,
+    navigatorAppName,
+    navigatorUserAgent,
+    windowWidth,
+    windowHeight,
+    documentWidth,
+    documentHeight,
+    screenWidth,
+    screenHeight
+  ) %&gt;%
+  right_join(ids) %&gt;%
+  group_by(anon_ID, ID) %&gt;%
+  arrange(anon_ID, ID, trial_index) %&gt;%
+  filter(row_number() == 1 | row_number() == n()) %&gt;%
+  mutate(
+    finished_ts = lead(date),
+    document_width = lead(documentWidth),
+    document_height = lead(documentHeight),
+    window_width = lead(windowWidth),
+    window_height = lead(windowHeight),
+    screen_width = lead(screenWidth),
+    screen_height = lead(screenHeight)
+  ) %&gt;%
+  rename(
+    browser_name = browserName,
+    full_version = fullVersion,
+    navigator_app_name = navigatorAppName,
+    major_version = majorVersion,
+    navigator_user_agent = navigatorUserAgent,
+    start_ts = date
+  ) %&gt;%
+  mutate(duration = as.numeric(difftime(finished_ts, start_ts))) %&gt;%
+  filter(row_number() == 1) %&gt;%
+  dplyr::select(
+    -c(
+      counter,
+      trial_index,
+      windowWidth,
+      windowHeight,
+      documentWidth,
+      documentHeight,
+      screenWidth,
+      screenHeight
+    )
+  )
+
+# add IDs with duration greater than 90 to &#39;other&#39;
+O &lt;- p %&gt;%
+  filter(duration &gt; 90) %&gt;%
+  dplyr::select(anon_ID) %&gt;%
+  full_join(O) %&gt;%
+  unique()
+
+
+# exclude longer than 90 minutes
+p &lt;- p %&gt;%
+  filter(duration &lt; 90)
+
+assert_that(all(p$duration &lt; 90))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(p$duration &gt; 0))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>ids1 &lt;- ids %&gt;%
+  right_join(p) %&gt;%
+  dplyr::select(c(ID, anon_ID, duration))
+
+assert_that(nrow(ids1) &lt;= nrow(ids))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>ids = ids1
+assert_that(nrow(p) == nrow(ids))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(length(ids$anon_ID) == length(unique(ids$anon_ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># get responses from questionnaire
+participants &lt;- raw %&gt;%
+  dplyr::select(c(anon_ID, ID, counter, trial_index, frage, responses)) %&gt;%
+  right_join(ids) %&gt;%
+  arrange(ID, trial_index) %&gt;%
+  group_by(ID) %&gt;%
+  filter(!is.na(frage)) %&gt;%
+  filter(!frage %in% c(&quot;unsicher&quot;, &quot;fastsicher&quot;, &quot;sehrSicher&quot;)) %&gt;%
+  mutate(frage = recode(frage, &quot;board-certified&quot; = &quot;board_certified&quot;)) %&gt;%
+  group_by(ID, frage) %&gt;%
+  filter(trial_index == max(trial_index)) %&gt;%
+  dplyr::select(-c(counter, trial_index)) %&gt;%
+  unique() #necessary for ids of batch01 (after that fixed)
+
+assert_that(all(!is.na(participants$responses)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(participants$ID %in% ids$ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>participants &lt;- participants %&gt;%
+  group_by(anon_ID) %&gt;%
+  spread(frage, responses)
+
+participants &lt;- participants %&gt;%
+  mutate(
+    years_as_dermatologist = yearsInDermoscopy,
+    position = board_certified,
+    other_position = board_certified,
+    other_environment = environment
+  ) %&gt;%
+  mutate(
+    age = as.integer(str_sub(Alter, start = 8, end = -3)),
+    profession = str_sub(Beruf, start = 8, end = -3),
+    color_blind = str_sub(colorBlind, start = 8, end = -3),
+    gender = str_sub(Geschlecht, start = 8, end = -3),
+    patient_freq = as.integer(str_sub(
+      patientFrequency, start = 8, end = -3
+    )),
+    years_in_dermoscopy =  as.numeric(unlist(
+      regmatches(
+        yearsInDermoscopy,
+        gregexpr(&quot;[[:digit:]]+&quot;, yearsInDermoscopy)
+      )
+    ))[4],
+    years_as_dermatologist =  as.numeric(unlist(
+      regmatches(
+        yearsInDermoscopy,
+        gregexpr(&quot;[[:digit:]]+&quot;, yearsInDermoscopy)
+      )
+    ))[2],
+    position = gsub(&#39;&quot;&#39;, &#39;&#39;, regmatches(
+      board_certified, gregexpr(&#39;&quot;([^&quot;]*)&quot;&#39;, board_certified)
+    )[[1]])[2],
+    other_position =  gsub(&#39;&quot;&#39;, &#39;&#39;, regmatches(
+      board_certified, gregexpr(&#39;&quot;([^&quot;]*)&quot;&#39;, board_certified)
+    )[[1]])[4],
+    board_certified =  gsub(&#39;&quot;&#39;, &#39;&#39;, regmatches(
+      board_certified, gregexpr(&#39;&quot;([^&quot;]*)&quot;&#39;, board_certified)
+    )[[1]])[6],
+    other_environment =  gsub(&#39;&quot;&#39;, &#39;&#39;, regmatches(
+      environment, gregexpr(&#39;&quot;([^&quot;]*)&quot;&#39;, environment)
+    )[[1]])[4],
+    environment = gsub(&#39;&quot;&#39;, &#39;&#39;, regmatches(
+      environment, gregexpr(&#39;&quot;([^&quot;]*)&quot;&#39;, environment)
+    )[[1]])[2]
+  ) %&gt;%
+  dplyr::select(-c(
+    Alter,
+    Geschlecht,
+    Beruf,
+    colorBlind,
+    patientFrequency,
+    yearsInDermoscopy
+  )) %&gt;%
+  inner_join(p)
+
+
+# Some notes: 
+# - `participants$patient_freq` has two very high values: 20000 and 11000. They might be real. Since we&#39;ll use percentage ranks, we can just leave them in as they won&#39;t be acting as parametric outliers.
+# - `participants$years_in_dermoscopy` has a value of 100 years for 1 participant. That may be a typo for 10, but since we are not sure, we will replace it with `NA`. 
+# - `participants$board_certified` should be a year (e.g., 1994), but there are some weird values: &quot;8&quot;, &quot;1888&quot;, &quot;18&quot;. Those will be replaced by `NA`. That&#39;s safer, even though we might be justified in thinking that, say, &quot;1888&quot; should be &quot;1988&quot;. But we don&#39;t know that for sure, so we will just replace it with `NA`. Also, note that this variable is not used in the experience index.
+
+filter(participants, years_in_dermoscopy &gt; 75)</code></pre>
+<pre><code># A tibble: 1 × 28
+# Groups:   anon_ID [1]
+  anon_ID         ID duration board_certified environment years_as_dermatologist
+  &lt;chr&gt;        &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;                        &lt;dbl&gt;
+1 2918178ae57…   278     14.8 2010            Private pr…                     10
+# ℹ 22 more variables: position &lt;chr&gt;, other_position &lt;chr&gt;,
+#   other_environment &lt;chr&gt;, age &lt;int&gt;, profession &lt;chr&gt;, color_blind &lt;chr&gt;,
+#   gender &lt;chr&gt;, patient_freq &lt;int&gt;, years_in_dermoscopy &lt;dbl&gt;,
+#   start_ts &lt;dttm&gt;, browser_name &lt;chr&gt;, full_version &lt;chr&gt;,
+#   major_version &lt;dbl&gt;, navigator_app_name &lt;chr&gt;, navigator_user_agent &lt;chr&gt;,
+#   finished_ts &lt;dttm&gt;, document_width &lt;dbl&gt;, document_height &lt;dbl&gt;,
+#   window_width &lt;dbl&gt;, window_height &lt;dbl&gt;, screen_width &lt;dbl&gt;, …</code></pre>
+<pre class="r"><code># seems unrealistic, replace by NA
+
+participants &lt;- participants %&gt;%
+  mutate(# replace all values in years_in_dermoscopy above 75 with NA
+    years_in_dermoscopy = if_else(years_in_dermoscopy &gt; 75, NA, 
+                                  years_in_dermoscopy))
+
+
+
+filter(participants, (board_certified &gt; 2019 | board_certified &lt; 1944), board_certified != &quot;&quot;)</code></pre>
+<pre><code># A tibble: 3 × 28
+# Groups:   anon_ID [3]
+  anon_ID         ID duration board_certified environment years_as_dermatologist
+  &lt;chr&gt;        &lt;dbl&gt;    &lt;dbl&gt; &lt;chr&gt;           &lt;chr&gt;                        &lt;dbl&gt;
+1 475c6f9effd…   211     17.7 1888            Private pr…                     30
+2 94c622b75f2…    37     12.8 18              Private pr…                     18
+3 a6e3172ab16…   431     11.2 8               Private pr…                      8
+# ℹ 22 more variables: position &lt;chr&gt;, other_position &lt;chr&gt;,
+#   other_environment &lt;chr&gt;, age &lt;int&gt;, profession &lt;chr&gt;, color_blind &lt;chr&gt;,
+#   gender &lt;chr&gt;, patient_freq &lt;int&gt;, years_in_dermoscopy &lt;dbl&gt;,
+#   start_ts &lt;dttm&gt;, browser_name &lt;chr&gt;, full_version &lt;chr&gt;,
+#   major_version &lt;dbl&gt;, navigator_app_name &lt;chr&gt;, navigator_user_agent &lt;chr&gt;,
+#   finished_ts &lt;dttm&gt;, document_width &lt;dbl&gt;, document_height &lt;dbl&gt;,
+#   window_width &lt;dbl&gt;, window_height &lt;dbl&gt;, screen_width &lt;dbl&gt;, …</code></pre>
+<pre class="r"><code># replace weird values in `participants$board_certified` by NA 
+participants &lt;- participants %&gt;%
+  mutate(board_certified = if_else(
+    (board_certified &gt; 2019 | board_certified &lt; 1944) &amp; board_certified != &quot;&quot;,
+    NA,
+    board_certified
+  ))
+
+
+# non eligible participants
+NE &lt;- participants %&gt;%
+  filter(color_blind == &quot;Yes&quot;)
+
+NE &lt;- participants %&gt;%
+  filter(age &lt; 18) %&gt;%
+  full_join(NE)
+
+disposition_code &lt;- disposition_code %&gt;%
+  filter(anon_ID %in% NE$anon_ID) %&gt;%
+  mutate(code = &quot;NE&quot;) %&gt;%
+  full_join(disposition_code, by = &quot;anon_ID&quot;) %&gt;%
+  mutate(code = coalesce(code.x, code.y)) %&gt;%
+  dplyr::select(c(anon_ID, code))
+
+participants &lt;- participants %&gt;%
+  filter(color_blind == &quot;No&quot;) %&gt;%
+  filter(age &gt;= 18 | is.na(age)) # we decided to keep participants with NA as age.
+
+
+assert_that(all(unique(participants$anon_ID) %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># exclude colorblind people, and people younger than 18
+ids &lt;- ids %&gt;%
+  right_join(participants) %&gt;%
+  dplyr::select(c(ID, anon_ID, duration))
+
+# for some reason for some participants not all questions were asked (missing internet connection? mac problem?)
+# keep them anyways
+validate_that(all(!is.na(participants$age)))</code></pre>
+<pre><code>[1] &quot;Elements 21, 38, 146, 191 of !is.na(participants$age) are not true&quot;</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$gender)))</code></pre>
+<pre><code>[1] &quot;Elements 62 of !is.na(participants$gender) are not true&quot;</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$board_certified))) # 3 participants had weird or unrealistic board certification years and were replaced by NA above </code></pre>
+<pre><code>[1] &quot;Elements 43, 106, 119 of !is.na(participants$board_certified) are not true&quot;</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$years_in_dermoscopy))) # 1 participant had 100 years as a value for years_in_dermoscopy and was replaced by NA above </code></pre>
+<pre><code>[1] &quot;Elements 29 of !is.na(participants$years_in_dermoscopy) are not true&quot;</code></pre>
+<pre class="r"><code>validate_that(all(participants$anon_ID == ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$years_as_dermatologist)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$position)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$other_position)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$other_environment)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$environment)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$profession)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$color_blind)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$patient_freq)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$finished_ts)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$browser_name)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$navigator_app_name)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$major_version)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$full_version)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$navigator_user_agent)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$window_width)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$window_height)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>I = ids$anon_ID</code></pre>
+</div>
+<div id="trial-level-data" class="section level1" number="5">
+<h1><span class="header-section-number">5</span> Trial-level data</h1>
+<pre class="r"><code># trial_df
+dat &lt;- raw %&gt;%
+  select(
+    ID,
+    anon_ID,
+    Bild,
+    key_press,
+    rt,
+    malign,
+    trial_index,
+    timeout,
+    isFullScreen,
+    counter) %&gt;%
+  right_join(ids) %&gt;%
+  arrange(ID, counter) %&gt;%
+  mutate(
+    response = recode(
+      key_press,
+      `0` = &quot;NA&quot;,
+      `77` = &quot;M&quot;,
+      `66` = &quot;B&quot;,
+      `48` = &quot;10&quot;,
+      `53` = &quot;5&quot;,
+      `54` = &quot;6&quot;,
+      `55` = &quot;7&quot;,
+      `56` = &quot;8&quot;,
+      `57` = &quot;9&quot;,
+      `32` = &quot;space&quot;,
+      `101` = &quot;5&quot;,
+      `102` = &quot;6&quot;,
+      `103` = &quot;7&quot;,
+      `104` = &quot;8&quot;,
+      `105` = &quot;9&quot;,
+      `96` = &quot;10&quot;
+    )
+  ) %&gt;%
+  filter(key_press != 0) %&gt;%
+  mutate(conf = as.numeric(lead(response)) / 10, conf_rt = lead(rt)) %&gt;%
+  mutate(conf_raw = lead(response)) %&gt;%
+  filter(str_detect(Bild, &quot;img&quot;)) %&gt;%
+  mutate(stimuli = as.integer(str_sub(Bild, start = 6, end = -6))) %&gt;%
+  select(
+    anon_ID,
+    ID,
+    stimuli,
+    response,
+    rt,
+    conf,
+    conf_rt,
+    malign,
+    trial_index,
+    timeout,
+    isFullScreen,
+    counter
+  ) %&gt;%
+  left_join(item_sets, by = &quot;stimuli&quot;) %&gt;%
+  relocate(class, acc_zalaudek, set, .after = stimuli) %&gt;%
+  mutate(
+    diagnosis = response == &quot;M&quot;,
+    timeout = as.logical(timeout),
+    isFullScreen = as.logical(isFullScreen)
+  ) %&gt;%
+  rename(diagnosis_rt = rt, is_fullscreen = isFullScreen) %&gt;%
+  arrange(ID, trial_index) %&gt;%
+  group_by(ID) %&gt;%
+  mutate(index = row_number())</code></pre>
+<pre><code>Warning: There was 1 warning in `mutate()`.
+ℹ In argument: `conf = as.numeric(lead(response))/10`.
+Caused by warning:
+! NAs introduced by coercion</code></pre>
+<pre class="r"><code># for 2 participants one confidence rating is missing each --&gt; keep anyways
+validate_that(all(!is.na(dat$conf)))</code></pre>
+<pre><code>[1] &quot;Elements 2500, 14898 of !is.na(dat$conf) are not true&quot;</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(dat$conf_rt)))</code></pre>
+<pre><code>[1] &quot;Elements 14898 of !is.na(dat$conf_rt) are not true&quot;</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$anon_ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$ID)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$stimuli)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$response)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$diagnosis_rt)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$malign)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$trial_index)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$timeout)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$is_fullscreen)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$counter)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$diagnosis)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(!is.na(dat$index)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>dat &lt;- dat %&gt;%
+  filter(stimuli %in% unique(item_sets$stimuli)) %&gt;% 
+  assert(not_na, class)
+# the three instruction trials (stimuli ids 2, 3, 4)
+# are not listed in the df `items_sets` and are thus filtered out
+
+
+
+trials &lt;- expstr %&gt;%
+  dplyr::select(ID, path, timing) %&gt;%
+  filter(str_detect(path, &quot;img&quot;)) %&gt;%
+  mutate(stimuli = as.integer(str_sub(path, start = 5, end = -4))) %&gt;%
+  inner_join(dat) %&gt;%
+  mutate(diagnosis_rt = if_else(timeout, (diagnosis_rt + timing), diagnosis_rt)) %&gt;% # for timeout trials, add rt from timeout screen to condition-specific `timing` variable to get actual reaction times 
+  mutate(
+    tau = factor(
+      timing,
+      levels = c(-1, 1000, 5000),
+      labels = c(&quot;control&quot;, &quot;1s&quot;, &quot;5s&quot;)
+    ),
+    diagnosis_rt = diagnosis_rt / 1000, # convert into seconds
+    conf_rt = conf_rt / 1000 # convert into seconds 
+  )
+
+# note on the timeout variable and associated reaction time: 
+# If timeout happens (in one of the two time pressure conditions), the recorded reaction time only counts the time after the timeout (so, additional to the 1000 or 5000 ms). As preregistered, participants were still allowed to answer the questions after the timeout when the picture was no longer visible. To calculate the correct reaction times for trials with timeout, we thus need to add the value to the condition-specific `timing` variable. 
+
+# did calculating the diagnosis_rt work?
+tmp &lt;- trials %&gt;%
+  filter(timeout == T) %&gt;%
+  dplyr::select(anon_ID, diagnosis_rt, timing) %&gt;%
+  mutate(correct = diagnosis_rt &gt;= timing / 1000)
+
+assert_that(all(tmp$correct == T)) # yes, worked</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># are there trials that are not classified as timeout but where rt is larger than the condition-specific time limit? 
+tmp &lt;- trials %&gt;%
+  filter(timeout == F, tau != &quot;control&quot;) %&gt;%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %&gt;%
+  mutate(correct = diagnosis_rt &lt; timing / 1000)
+
+validate_that(all(tmp$correct == T)) # (side note: here we use validate_that() instead of assert_that() as the code would otherwise stop running)</code></pre>
+<pre><code>[1] &quot;Elements 188, 908, 1275, 2368, 2590, ... of tmp$correct == T are not true&quot;</code></pre>
+<pre class="r"><code># Yes, the error message tells us that this is the case. The reason for this is that there are some small uncertainties in the recording (such that in some cases timeout was not recorded as long as the rt was below 0.2s above the time limit). 
+
+# we can see that if we correct with an epsilon of 0.2, everything is fine: 
+eps = 0.2
+tmp &lt;- trials %&gt;%
+  filter(timeout == F, tau != &quot;control&quot;) %&gt;%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %&gt;%
+  mutate(correct = diagnosis_rt &lt; timing / 1000 + eps)
+
+assert_that(all(tmp$correct == T)) </code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># While this would not by itself be a problem, it would be best if the timeout variable was consistent (here we are concerned with the cases where timeout has not been registered but where actually the rt was slightly above the time limit).
+# We will therefore now calculate it directly from `diagnosis_rt`: 
+trials &lt;- trials %&gt;%
+  mutate(
+    timeout_old = timeout,
+    timeout = case_when(
+      tau == &quot;1s&quot; &amp; diagnosis_rt &gt; 1 ~ TRUE,
+      tau == &quot;5s&quot; &amp; diagnosis_rt &gt; 5 ~ TRUE,
+      TRUE ~ FALSE
+    )
+  )
+
+tmp &lt;- trials %&gt;%
+  filter(timeout == T) %&gt;%
+  dplyr::select(anon_ID, diagnosis_rt, timing) %&gt;%
+  mutate(correct = diagnosis_rt &gt;= timing / 1000)
+
+assert_that(all(tmp$correct == T)) </code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>eps = 0
+tmp &lt;- trials %&gt;%
+  filter(timeout == F, tau != &quot;control&quot;) %&gt;%
+  dplyr::select(anon_ID, ID, diagnosis_rt, timing, tau) %&gt;%
+  mutate(correct = diagnosis_rt &lt;= timing / 1000 + eps)
+
+assert_that(all(tmp$correct == T))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># now it is consistent (also with an epsilon of 0)
+
+
+
+trials &lt;- trials %&gt;%
+  group_by(ID, index) %&gt;%
+  dplyr::select(-c(path, response, malign, trial_index, counter, timing))
+
+# exclude
+# 1. response time of the diagnosis is less than 200ms or higher than 30s, and/or
+# 2. response time of the confidence judgment is less than 200ms or higher than 30s.
+trials &lt;- trials %&gt;%
+  filter(diagnosis_rt &gt; 200 / 1000 &amp; diagnosis_rt &lt; 30000 / 1000) %&gt;%
+  filter(conf_rt &gt; 200 / 1000 &amp; conf_rt &lt; 30000 / 1000)
+
+# exclude participant in following cases
+# 1. If a participant always reports the same confidence rating for all images.
+# 2. If a participant classifies every image to the same class (i.e., either always benign or always malignant).
+
+# update other (O)
+O &lt;- trials %&gt;%
+  group_by(ID) %&gt;%
+  filter(all(first(conf) == conf)) %&gt;%
+  full_join(O) %&gt;%
+  unique()
+
+O &lt;- trials %&gt;%
+  group_by(ID) %&gt;%
+  filter(all(first(diagnosis) == diagnosis)) %&gt;%
+  full_join(O) %&gt;%
+  unique()
+
+disposition_code &lt;- disposition_code %&gt;%
+  filter(anon_ID %in% O$anon_ID) %&gt;%
+  mutate(code = &quot;O&quot;) %&gt;%
+  full_join(disposition_code, by = &quot;anon_ID&quot;) %&gt;%
+  mutate(code = coalesce(code.x, code.y)) %&gt;%
+  dplyr::select(c(anon_ID, code))
+
+
+#update trials
+trials &lt;- trials %&gt;%
+  group_by(ID) %&gt;%
+  filter(!all(first(conf, na_rm = TRUE) == conf)) %&gt;% # remove participants who always indicated same confidence 
+  # &quot;na_rm = TRUE&quot; as otherwise 1 participant with NA as a 
+  # first confidence rating would have been removed here
+  filter(!all(first(diagnosis) == diagnosis)) %&gt;% # remove participants who always indicated same diagnosis response  
+  ungroup()
+
+curr &lt;- tibble(anon_ID = unique(trials$anon_ID))
+#update ids
+ids &lt;- ids %&gt;%
+  right_join(curr)
+
+I = ids$anon_ID
+
+disposition_code &lt;- disposition_code %&gt;%
+  filter(anon_ID %in% I) %&gt;%
+  mutate(code = &quot;I&quot;) %&gt;%
+  full_join(disposition_code, by = &quot;anon_ID&quot;) %&gt;%
+  mutate(code = coalesce(code.x, code.y)) %&gt;%
+  dplyr::select(c(anon_ID, code))
+
+print(disposition_code$anon_ID[is.na(disposition_code$code)])</code></pre>
+<pre><code>character(0)</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(disposition_code$code)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># update participants
+participants &lt;- participants %&gt;%
+  right_join(ids)
+
+
+taus &lt;- trials %&gt;%
+  group_by(ID) %&gt;%
+  dplyr::select(ID, anon_ID, tau) %&gt;%
+  unique()
+
+ids &lt;- ids %&gt;%
+  full_join(taus)
+
+assert_that(all(!is.na(ids$tau)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># set array of introductions
+# add new instructions here
+
+instructions = c(
+  &quot;welcome&quot;,
+  &quot;prequisites&quot;,
+  &quot;fullscreen&quot;,
+  &quot;quest_intro&quot;,
+  &quot;quest_outro&quot;,
+  &quot;diagnosis_explanation&quot;,
+  &quot;conf_explanation&quot;,
+  &quot;conf_training&quot;,
+  &quot;block_trial_info&quot;,
+  &quot;info_block1&quot;,
+  &quot;break_blockend1&quot;,
+  &quot;info_block2&quot;,
+  &quot;break_blockend2&quot;,
+  &quot;info_block3&quot;,
+  &quot;blockend3&quot;
+)
+
+
+questionnaire = c(
+  &quot;age&quot;,
+  &quot;gender&quot;,
+  &quot;profession&quot;,
+  &quot;position&quot;,
+  &quot;working_environment&quot;,
+  &quot;experience&quot;,
+  &quot;number_patients&quot;,
+  &quot;color_blindness&quot;
+)
+
+conf_training = c(&quot;no_idea&quot;, &quot;sure&quot;, &quot;eighty&quot;)
+
+
+i &lt;- raw %&gt;%
+  dplyr::select(c(
+    anon_ID,
+    ID,
+    rt,
+    key_press,
+    trial_index,
+    counter,
+    trial_type,
+    frage,
+    date
+  )) %&gt;%
+  right_join(ids) %&gt;%
+  filter((
+    trial_type == &#39;text&#39; |
+      trial_type == &#39;survey-text&#39; |
+      trial_type == &#39;survey-multi-choice&#39; |
+      trial_type == &#39;survey-multi-custom&#39;
+  ) &amp;
+    (key_press == 32 | key_press == 0 | !is.na(frage))
+  ) %&gt;%
+  group_by(ID) %&gt;%
+  mutate(
+    type = case_when(
+      trial_type == &#39;text&#39; &amp; key_press == 32 ~ &#39;instruction&#39;,
+      trial_type == &#39;text&#39; &amp;
+        key_press == 0 ~ &#39;instruction&#39;,
+      trial_type == &#39;text&#39; &amp;
+        key_press != 32 &amp; key_press != 0 ~ &#39;conf_training&#39;,
+      trial_type == &#39;survey-text&#39; |
+        trial_type == &#39;survey-multi-choice&#39; |
+        trial_type == &#39;survey-multi-custom&#39; ~ &#39;questionnaire&#39;
+    )
+  )
+
+assert_that(all(!is.na(i$trial_type)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code># some participants answered part of the introduction twice with same ID... --&gt; keep most recent ones
+# for one participant the very first index was not saved.
+tmp &lt;- i %&gt;%
+  filter(type == &#39;instruction&#39;) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(n = n()) %&gt;%
+  group_by(ID, trial_index) %&gt;%
+  slice(which.max(date)) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(n = n())
+
+print(unique(tmp$n))</code></pre>
+<pre><code>[1] 15 14</code></pre>
+<pre class="r"><code>i &lt;- tmp %&gt;%
+  filter(n == length(instructions)) %&gt;%
+  mutate(keyword = instructions) %&gt;%
+  dplyr::select(ID, rt, keyword, type, n) %&gt;%
+  full_join(i)</code></pre>
+<pre><code>Warning in full_join(., i): Detected an unexpected many-to-many relationship between `x` and `y`.
+ℹ Row 130 of `x` matches multiple rows in `y`.
+ℹ Row 265 of `y` matches multiple rows in `x`.
+ℹ If a many-to-many relationship is expected, set `relationship =
+  &quot;many-to-many&quot;` to silence this warning.</code></pre>
+<pre class="r"><code>i &lt;- tmp %&gt;%
+  filter(n == 14) %&gt;%
+  group_by(anon_ID) %&gt;%
+  mutate(keyword = instructions[-1]) %&gt;%
+  dplyr::select(ID, rt, keyword, type, n) %&gt;%
+  full_join(i) %&gt;%
+  group_by(ID) %&gt;%
+  arrange(ID, trial_index) %&gt;%
+  filter((type == &#39;instruction&#39; &amp; !is.na(keyword)) | type != &#39;instruction&#39;)
+
+assert_that(all(!is.na(i$keyword[i$type == &#39;instruction&#39;])))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>i &lt;- i %&gt;%
+  filter(type != &#39;instruction&#39;) %&gt;%
+  mutate(
+    keyword = case_when(
+      frage == &#39;Alter&#39; ~ &#39;age&#39;,
+      frage == &#39;Geschlecht&#39; ~ &#39;gender&#39;,
+      frage == &#39;Beruf&#39; ~ &#39;profession&#39;,
+      frage == &#39;board-certified&#39; ~ &#39;position&#39;,
+      frage == &#39;environment&#39; ~ &#39;working_environment&#39;,
+      frage == &#39;yearsInDermoscopy&#39; ~ &#39;experience&#39;,
+      frage == &#39;patientFrequency&#39; ~ &#39;number_patients&#39;,
+      frage == &#39;colorBlind&#39; ~ &#39;color_blindness&#39;,
+      frage == &#39;unsicher&#39; ~ &#39;no_idea&#39;,
+      frage == &#39;sehrSicher&#39; ~ &#39;sure&#39;,
+      frage == &#39;fastsicher&#39; ~ &#39;eighty&#39;,
+      TRUE ~ &#39;nan&#39;
+    )
+  ) %&gt;%
+  full_join(i) %&gt;%
+  group_by(ID) %&gt;%
+  arrange(ID, trial_index) %&gt;%
+  filter(!(is.na(keyword) &amp; type != &#39;instruction&#39;))
+
+
+print(unique(i$anon_ID))</code></pre>
+<pre><code>  [1] &quot;b550b3923185a399ca98b8c172a149c4&quot; &quot;c4153421093afabf6cee08a68d639238&quot;
+  [3] &quot;60a31da1af61355b01b7e4850ee5fd7e&quot; &quot;29eace499124f1e51f581f6a8648bbbe&quot;
+  [5] &quot;b76e34a3fcf68741f419b0fa975bf3d8&quot; &quot;1533ef358a523a3f54b86075a0ff4218&quot;
+  [7] &quot;bac5b212642080ec57d1020785e7f2c8&quot; &quot;5bd4773fde634156be50fcc4cd2fd340&quot;
+  [9] &quot;8859277a2e50becd497d9bbf85d28a5c&quot; &quot;d6dfae72cc38bcc8c9a76c8014d33f90&quot;
+ [11] &quot;2ea755bd3bfb571047ce0dcad0d12655&quot; &quot;7c1a04f9fb9e06876ae856580e9267d1&quot;
+ [13] &quot;e4c1d0767b1b20df4371616616bd077a&quot; &quot;18d1c041fc517e523d898510f6268b9d&quot;
+ [15] &quot;cf1bb99a2f24ca52648ccb1edfb71054&quot; &quot;6c8f93e8009b2b356949ae78fd84075a&quot;
+ [17] &quot;ca8bc08b3a8d4bd17776a19962356504&quot; &quot;ddb994b19d1cd9fb3c17f479a59d089c&quot;
+ [19] &quot;94c622b75f23a07b87f45d904e58988e&quot; &quot;e8ef94d611c3b2e1173646ef5e2ddc3f&quot;
+ [21] &quot;1b704c53de0660e757504b90e1db4eee&quot; &quot;f759435d526c1c954030266ab796d4d5&quot;
+ [23] &quot;eee60cb55821c8fc9dbfc96fa9de4f66&quot; &quot;1b181b31d9ce9c4ee7bcc05d0263d4f6&quot;
+ [25] &quot;8c66e045d9fda75bbdc1d3360e363426&quot; &quot;d7215aeda8f8b82d323e1c19c5da9d4d&quot;
+ [27] &quot;587701fb6ed985082ff2bdcd5a2622d7&quot; &quot;1e7a42f4d1b1230c1d9fbc34d617d53a&quot;
+ [29] &quot;6c8494201048946456ac5564fefc0b85&quot; &quot;68400caa73212e65709a737f561e3cd3&quot;
+ [31] &quot;c969c4d42f6591c4ebf1e9c800586dfd&quot; &quot;d43872f9c23f4ce38ab9d0b0bbd17d6e&quot;
+ [33] &quot;5bfc74d3a890bd91e69955cd6a29ae06&quot; &quot;c7087b712925a469bbd843f76f6c87ec&quot;
+ [35] &quot;4f5c9a02ebd38b58bf216339993cf5ca&quot; &quot;50358da38c2c61bc6e994c9a1e40d7a2&quot;
+ [37] &quot;c8c21763f814d2f4e9011d4a995a17e4&quot; &quot;106d46dbfbe5e0e9e3611aa8d602d61f&quot;
+ [39] &quot;f340df98d5480e3e7b46bb3cde2b84b5&quot; &quot;d0f75df6ce668a1e9fa17b5090d0a0f1&quot;
+ [41] &quot;941b6700cb34dd913f5a411aaa026dfe&quot; &quot;4b199a790f6af54d3f6bc964ecc1e4b6&quot;
+ [43] &quot;bdbbcb4ce9b913db06623d0c147efc65&quot; &quot;7339bf61c4edbdebd930580097ace28e&quot;
+ [45] &quot;9c6ce1c9186ba2f4c0230f6cb9ca2f24&quot; &quot;141ebba80c35d6f5821daa864d4b7f76&quot;
+ [47] &quot;6d0191585188c4e12fed569af3e49187&quot; &quot;d690ca8385e6d9f1e76c77465a711c8e&quot;
+ [49] &quot;65e9fc521612b972942e4165b8434ee8&quot; &quot;5e4687558ef1e83e471cfceb030f0fd4&quot;
+ [51] &quot;d13d58ba1ed590c8f38cc3e077b23d18&quot; &quot;cf8aaa1f0452956bfc3d7dbc9a97ccf9&quot;
+ [53] &quot;dc74fb10d76cf6a0e28c1d98ece4e88f&quot; &quot;c1cc9cbf657f661151d3555cc05d4ad9&quot;
+ [55] &quot;9a687d5b82ba4d9a6e020e51af48d731&quot; &quot;57be8c7396de38082f23ab77059d8350&quot;
+ [57] &quot;dab17a0ff586ac34ab111cd61edae1b8&quot; &quot;998b2ffcf724227ed428b642726cc92d&quot;
+ [59] &quot;2a045ca54ba2aebf4428a3cb5e9e771c&quot; &quot;68bdec3f84f5237b35b8064844a4c450&quot;
+ [61] &quot;8b9149fc80005e366916d09ce588a9e4&quot; &quot;98fc39ffc7745ada2337da12764b083d&quot;
+ [63] &quot;35500793cb18c5d822f9040317801a83&quot; &quot;2bace57270d7c43dfc6b1ff58bbccb3b&quot;
+ [65] &quot;c79d12cb8cff9a392838b9935b491a88&quot; &quot;86bfc8852e89b9560410b280b044c7c0&quot;
+ [67] &quot;f6f93d4d9a0facd9fd87d3e1f628e818&quot; &quot;ac093409421b4d726566f0a299647f74&quot;
+ [69] &quot;037f07834afb3deb373a49039d110f9a&quot; &quot;ac9498b64ea51b803080111449b1d2c7&quot;
+ [71] &quot;9c36ee6e0128bcf0a77e0f779a13b78d&quot; &quot;0194dfffbbf9c8d03179fb808e7b39ff&quot;
+ [73] &quot;e3ca7754b02c2dd471106d15f2bbec10&quot; &quot;e400bc7e1ee4cb315669de1453e509af&quot;
+ [75] &quot;57206c023bb2f060787cfd6e57b5ae32&quot; &quot;d6a6abd9111da4515a9db8b8bca19468&quot;
+ [77] &quot;1a96435054aaf4bde11001aeb79994e1&quot; &quot;26e549c0384180110c7e64def2cdf34e&quot;
+ [79] &quot;62af84948c1ed09644a2f284728f3654&quot; &quot;95948352449312d37e266b8a03df7fa1&quot;
+ [81] &quot;5358036bcc213dac5018b6ed9a0764c6&quot; &quot;a9c2f66475c4530f9d2c76b3a4e15f8b&quot;
+ [83] &quot;f379fd939266c0e29b454be6651999d3&quot; &quot;181201508275c0ed66fdf3a84f51f5d9&quot;
+ [85] &quot;c65271856d6e127599f13510096444b3&quot; &quot;0d04ca364d05c3e71fa2036545b65c46&quot;
+ [87] &quot;ce08a8103612ba96e0ffd81d9746aeca&quot; &quot;5ff0a5dd5223a061a5d2dcef8cf8c4c7&quot;
+ [89] &quot;475c6f9effd146c92acea5bbb9782263&quot; &quot;d49864dcdc60e4568501c2fd0746f9c3&quot;
+ [91] &quot;5464b0c5b8cf87b93304ccd687ad3003&quot; &quot;23f49fd37aca5b0bb50f8b586fc37a07&quot;
+ [93] &quot;57f35a9d02d76029226c5e61c6f50476&quot; &quot;f512bddb0cdb43e1a37471d12d392cef&quot;
+ [95] &quot;7e40b8f7dbb52c61c917d52931ba7c79&quot; &quot;f888d331f12a8a406a1865d99801c699&quot;
+ [97] &quot;4c15923490de1c6d80cb77de02a9fe45&quot; &quot;8a8c639c65f31862f4f254f604818da9&quot;
+ [99] &quot;db575a101bf511c51cbfce02fab5590e&quot; &quot;c781f4a258bf3e7a9b9c8bd2d2b6de17&quot;
+[101] &quot;f5ebb0d6f1d69c7c79950564fee61533&quot; &quot;7641d4a16c137abaf3bad297f9e9ef9d&quot;
+[103] &quot;1178e1850bedced0bb49904e878c51bd&quot; &quot;d1accee563012bbead0ca63e293ecdd0&quot;
+[105] &quot;626613088bb3103279e4ea3ed5e4c0ae&quot; &quot;fa0b6ae61257a753d7132fa2cdd1ded7&quot;
+[107] &quot;45e36af6b9937d7ab466acb9dde75d98&quot; &quot;4c02b34763ef8190ae9c56f8f611c20b&quot;
+[109] &quot;227ec96666bc468060c6a38d35232393&quot; &quot;6743694b5290d839ea1d3e48c61355af&quot;
+[111] &quot;c3fc152edeed8b2cdb5bf37fca78a8ae&quot; &quot;1a6b61bef7eacd4455967aab13797e4a&quot;
+[113] &quot;f27cd2bfcd2866cb984a9b2a001a873c&quot; &quot;2918178ae57059b952d117925e73892f&quot;
+[115] &quot;5120e5dcbab53f557f3b62b68158b406&quot; &quot;f31b62ab57ba501e5186cfb98825bd3d&quot;
+[117] &quot;b1d77def4b514e2095386e4e7e4d4b7b&quot; &quot;d0d7e9b0ecfc2c0afe05ccde0d96f074&quot;
+[119] &quot;357ee8381a4566d0df8010d674ce51f4&quot; &quot;68ad26ae786211c4edb20a11715bfac6&quot;
+[121] &quot;a465c815a53aacee8efe44871dbc3919&quot; &quot;1763b6b1224c97d932ca0722eb9ce366&quot;
+[123] &quot;b3d3c23568eb0ed21612dbe18dfc59c5&quot; &quot;819515850a71f5218722236a84c48f8b&quot;
+[125] &quot;381103eb1ec31ac23ae79cbb67c9f17c&quot; &quot;8c3111fa984da69c91ee7f0bafe96ed4&quot;
+[127] &quot;0af33f73c131dc2d15431aa4a0ac0089&quot; &quot;3c68881a3e467dbee0e9d5ac3717dc5d&quot;
+[129] &quot;73937f57a1606094083686516a206808&quot; &quot;520dedc7ac5ad509f3d74c887f4e8070&quot;
+[131] &quot;6021a80ba04bcf3c39f66f531862b399&quot; &quot;b548a3a186c5b282c8d4d1d352c8b3fb&quot;
+[133] &quot;49a9ca6565e37bec07ed13373a4605ef&quot; &quot;3d56e8802727380e762162b878501fe2&quot;
+[135] &quot;de3309b4e6901448d835566ab9fd13d3&quot; &quot;ec40e68cea70f0d58a521a25eb5db4be&quot;
+[137] &quot;97932db4e604ab4e7b2bdbb5426ffdc8&quot; &quot;c8d4125a4f89b64a58b7a6988282d99a&quot;
+[139] &quot;5ee0271e775258ac6137cc272f50f934&quot; &quot;00547c545386776accc10cd401a1a844&quot;
+[141] &quot;1bbda3986287aba3e5087173e045b54a&quot; &quot;c56c020be3cba530f6f446c33b645b22&quot;
+[143] &quot;eb2b4686544db99803ba7c5ce3407d30&quot; &quot;d9db65b41b685fb42430faf6f4be3234&quot;
+[145] &quot;b8bd55b5de886aec7cd7b28a9fdd0af0&quot; &quot;f5b9b482f41018a1724c4a2228a61bf6&quot;
+[147] &quot;c6a5cf3d6ae2f36295ae5703476453c0&quot; &quot;95d810910497d7042d619ddd3244e28d&quot;
+[149] &quot;c97423030bd9c00f54f11207f3c8c383&quot; &quot;555cfba504b628a5358c77edee3925c4&quot;
+[151] &quot;58dffff91e98507fb962e5a9b49584b1&quot; &quot;5dc0097e389526b39ac89e2be9cb4b6b&quot;
+[153] &quot;40a68a8c5cc0d16d199e102048bd562b&quot; &quot;0f6a13bfaa342b72fe6a8ddab7e89864&quot;
+[155] &quot;e0755244945c1252397bdec917502fa5&quot; &quot;e47fd3f2415fc71c35fc0ec900b3a339&quot;
+[157] &quot;1c00d3c86af91a8dc77af0a621a434e3&quot; &quot;7d276c6e2b879e201eb6364af219ddf5&quot;
+[159] &quot;073d51c4f13c4e57273ac503204e482a&quot; &quot;89262aeb36a6f04bc7b5e04f3fd229da&quot;
+[161] &quot;76ae5b7636290a55fea69c3e61bbac4a&quot; &quot;73836727e54e0650700bc46e702da4fa&quot;
+[163] &quot;d09407789335c06735a18b0c8b5bf39d&quot; &quot;aba5f3309841059fa733c21ecc00cb96&quot;
+[165] &quot;c1ff3c61441d75fb4b40989ff1275d7a&quot; &quot;7e23949d6bce782c64c8b52a76a45a97&quot;
+[167] &quot;688fcaa7e0958724d6ebf80556316ee2&quot; &quot;9a8c9ffe9090986cbadac17c0e099f46&quot;
+[169] &quot;90c0331c9f32acbdfd0b27b3dc1809e7&quot; &quot;909d84341268584ff8cdbf5f4a986f30&quot;
+[171] &quot;62c46ab90879a134dcca5239c9ca993b&quot; &quot;1e8c4940946ed6bab542583671020436&quot;
+[173] &quot;ff68295fc87c2f7458f62c2a4427ec51&quot; &quot;1e1c33000020fc8cdc82f12fed9e2a9b&quot;
+[175] &quot;373bd399721954385ca58f2a2940c307&quot; &quot;56c2d35aec2fbeb03ebc410fc41c30ac&quot;
+[177] &quot;626c8d1638af675a2e1009592e72b591&quot; &quot;84746e9af84b2a7731406cff702334c5&quot;
+[179] &quot;6a3b2e4665b02d8e62a2d36f325df435&quot; &quot;a6e3172ab1638ede22f4d198c93ad565&quot;
+[181] &quot;0cd4f5b0f9ec06f4e895003fd92cd555&quot; &quot;6ced99c15514e783bdbb5f569ebdb079&quot;
+[183] &quot;bb1fa936cbaf57b65825937a0b9c2fee&quot; &quot;9f782d675296e2e5809c0a07a5576601&quot;
+[185] &quot;9ca8662dad3b05f2b603c682c0df9360&quot; &quot;3def93c711b698ee111c3241edfc7a7b&quot;
+[187] &quot;d40456294522505af11863575118c7d2&quot; &quot;0583c73b7e68044e66ed3ec802a007d0&quot;
+[189] &quot;7fe5d39e5627bd4fff1fbde86fe56aae&quot; &quot;ee591f482f5dc3b2e2b51eac93b5a503&quot;
+[191] &quot;e2490b7e87118d1e7a1b3c6a82dc4d66&quot;</code></pre>
+<pre class="r"><code>print(ids$anon_ID)</code></pre>
+<pre><code>  [1] &quot;00547c545386776accc10cd401a1a844&quot; &quot;0194dfffbbf9c8d03179fb808e7b39ff&quot;
+  [3] &quot;037f07834afb3deb373a49039d110f9a&quot; &quot;0583c73b7e68044e66ed3ec802a007d0&quot;
+  [5] &quot;073d51c4f13c4e57273ac503204e482a&quot; &quot;0af33f73c131dc2d15431aa4a0ac0089&quot;
+  [7] &quot;0cd4f5b0f9ec06f4e895003fd92cd555&quot; &quot;0d04ca364d05c3e71fa2036545b65c46&quot;
+  [9] &quot;0f6a13bfaa342b72fe6a8ddab7e89864&quot; &quot;106d46dbfbe5e0e9e3611aa8d602d61f&quot;
+ [11] &quot;1178e1850bedced0bb49904e878c51bd&quot; &quot;141ebba80c35d6f5821daa864d4b7f76&quot;
+ [13] &quot;1533ef358a523a3f54b86075a0ff4218&quot; &quot;1763b6b1224c97d932ca0722eb9ce366&quot;
+ [15] &quot;181201508275c0ed66fdf3a84f51f5d9&quot; &quot;18d1c041fc517e523d898510f6268b9d&quot;
+ [17] &quot;1a6b61bef7eacd4455967aab13797e4a&quot; &quot;1a96435054aaf4bde11001aeb79994e1&quot;
+ [19] &quot;1b181b31d9ce9c4ee7bcc05d0263d4f6&quot; &quot;1b704c53de0660e757504b90e1db4eee&quot;
+ [21] &quot;1bbda3986287aba3e5087173e045b54a&quot; &quot;1c00d3c86af91a8dc77af0a621a434e3&quot;
+ [23] &quot;1e1c33000020fc8cdc82f12fed9e2a9b&quot; &quot;1e7a42f4d1b1230c1d9fbc34d617d53a&quot;
+ [25] &quot;1e8c4940946ed6bab542583671020436&quot; &quot;227ec96666bc468060c6a38d35232393&quot;
+ [27] &quot;23f49fd37aca5b0bb50f8b586fc37a07&quot; &quot;26e549c0384180110c7e64def2cdf34e&quot;
+ [29] &quot;2918178ae57059b952d117925e73892f&quot; &quot;29eace499124f1e51f581f6a8648bbbe&quot;
+ [31] &quot;2a045ca54ba2aebf4428a3cb5e9e771c&quot; &quot;2bace57270d7c43dfc6b1ff58bbccb3b&quot;
+ [33] &quot;2ea755bd3bfb571047ce0dcad0d12655&quot; &quot;35500793cb18c5d822f9040317801a83&quot;
+ [35] &quot;357ee8381a4566d0df8010d674ce51f4&quot; &quot;373bd399721954385ca58f2a2940c307&quot;
+ [37] &quot;381103eb1ec31ac23ae79cbb67c9f17c&quot; &quot;3c68881a3e467dbee0e9d5ac3717dc5d&quot;
+ [39] &quot;3d56e8802727380e762162b878501fe2&quot; &quot;3def93c711b698ee111c3241edfc7a7b&quot;
+ [41] &quot;40a68a8c5cc0d16d199e102048bd562b&quot; &quot;45e36af6b9937d7ab466acb9dde75d98&quot;
+ [43] &quot;475c6f9effd146c92acea5bbb9782263&quot; &quot;49a9ca6565e37bec07ed13373a4605ef&quot;
+ [45] &quot;4b199a790f6af54d3f6bc964ecc1e4b6&quot; &quot;4c02b34763ef8190ae9c56f8f611c20b&quot;
+ [47] &quot;4c15923490de1c6d80cb77de02a9fe45&quot; &quot;4f5c9a02ebd38b58bf216339993cf5ca&quot;
+ [49] &quot;50358da38c2c61bc6e994c9a1e40d7a2&quot; &quot;5120e5dcbab53f557f3b62b68158b406&quot;
+ [51] &quot;520dedc7ac5ad509f3d74c887f4e8070&quot; &quot;5358036bcc213dac5018b6ed9a0764c6&quot;
+ [53] &quot;5464b0c5b8cf87b93304ccd687ad3003&quot; &quot;555cfba504b628a5358c77edee3925c4&quot;
+ [55] &quot;56c2d35aec2fbeb03ebc410fc41c30ac&quot; &quot;57206c023bb2f060787cfd6e57b5ae32&quot;
+ [57] &quot;57be8c7396de38082f23ab77059d8350&quot; &quot;57f35a9d02d76029226c5e61c6f50476&quot;
+ [59] &quot;587701fb6ed985082ff2bdcd5a2622d7&quot; &quot;58dffff91e98507fb962e5a9b49584b1&quot;
+ [61] &quot;5bd4773fde634156be50fcc4cd2fd340&quot; &quot;5bfc74d3a890bd91e69955cd6a29ae06&quot;
+ [63] &quot;5dc0097e389526b39ac89e2be9cb4b6b&quot; &quot;5e4687558ef1e83e471cfceb030f0fd4&quot;
+ [65] &quot;5ee0271e775258ac6137cc272f50f934&quot; &quot;5ff0a5dd5223a061a5d2dcef8cf8c4c7&quot;
+ [67] &quot;6021a80ba04bcf3c39f66f531862b399&quot; &quot;60a31da1af61355b01b7e4850ee5fd7e&quot;
+ [69] &quot;626613088bb3103279e4ea3ed5e4c0ae&quot; &quot;626c8d1638af675a2e1009592e72b591&quot;
+ [71] &quot;62af84948c1ed09644a2f284728f3654&quot; &quot;62c46ab90879a134dcca5239c9ca993b&quot;
+ [73] &quot;65e9fc521612b972942e4165b8434ee8&quot; &quot;6743694b5290d839ea1d3e48c61355af&quot;
+ [75] &quot;68400caa73212e65709a737f561e3cd3&quot; &quot;688fcaa7e0958724d6ebf80556316ee2&quot;
+ [77] &quot;68ad26ae786211c4edb20a11715bfac6&quot; &quot;68bdec3f84f5237b35b8064844a4c450&quot;
+ [79] &quot;6a3b2e4665b02d8e62a2d36f325df435&quot; &quot;6c8494201048946456ac5564fefc0b85&quot;
+ [81] &quot;6c8f93e8009b2b356949ae78fd84075a&quot; &quot;6ced99c15514e783bdbb5f569ebdb079&quot;
+ [83] &quot;6d0191585188c4e12fed569af3e49187&quot; &quot;7339bf61c4edbdebd930580097ace28e&quot;
+ [85] &quot;73836727e54e0650700bc46e702da4fa&quot; &quot;73937f57a1606094083686516a206808&quot;
+ [87] &quot;7641d4a16c137abaf3bad297f9e9ef9d&quot; &quot;76ae5b7636290a55fea69c3e61bbac4a&quot;
+ [89] &quot;7c1a04f9fb9e06876ae856580e9267d1&quot; &quot;7d276c6e2b879e201eb6364af219ddf5&quot;
+ [91] &quot;7e23949d6bce782c64c8b52a76a45a97&quot; &quot;7e40b8f7dbb52c61c917d52931ba7c79&quot;
+ [93] &quot;7fe5d39e5627bd4fff1fbde86fe56aae&quot; &quot;819515850a71f5218722236a84c48f8b&quot;
+ [95] &quot;84746e9af84b2a7731406cff702334c5&quot; &quot;86bfc8852e89b9560410b280b044c7c0&quot;
+ [97] &quot;8859277a2e50becd497d9bbf85d28a5c&quot; &quot;89262aeb36a6f04bc7b5e04f3fd229da&quot;
+ [99] &quot;8a8c639c65f31862f4f254f604818da9&quot; &quot;8b9149fc80005e366916d09ce588a9e4&quot;
+[101] &quot;8c3111fa984da69c91ee7f0bafe96ed4&quot; &quot;8c66e045d9fda75bbdc1d3360e363426&quot;
+[103] &quot;909d84341268584ff8cdbf5f4a986f30&quot; &quot;90c0331c9f32acbdfd0b27b3dc1809e7&quot;
+[105] &quot;941b6700cb34dd913f5a411aaa026dfe&quot; &quot;94c622b75f23a07b87f45d904e58988e&quot;
+[107] &quot;95948352449312d37e266b8a03df7fa1&quot; &quot;95d810910497d7042d619ddd3244e28d&quot;
+[109] &quot;97932db4e604ab4e7b2bdbb5426ffdc8&quot; &quot;98fc39ffc7745ada2337da12764b083d&quot;
+[111] &quot;998b2ffcf724227ed428b642726cc92d&quot; &quot;9a687d5b82ba4d9a6e020e51af48d731&quot;
+[113] &quot;9a8c9ffe9090986cbadac17c0e099f46&quot; &quot;9c36ee6e0128bcf0a77e0f779a13b78d&quot;
+[115] &quot;9c6ce1c9186ba2f4c0230f6cb9ca2f24&quot; &quot;9ca8662dad3b05f2b603c682c0df9360&quot;
+[117] &quot;9f782d675296e2e5809c0a07a5576601&quot; &quot;a465c815a53aacee8efe44871dbc3919&quot;
+[119] &quot;a6e3172ab1638ede22f4d198c93ad565&quot; &quot;a9c2f66475c4530f9d2c76b3a4e15f8b&quot;
+[121] &quot;aba5f3309841059fa733c21ecc00cb96&quot; &quot;ac093409421b4d726566f0a299647f74&quot;
+[123] &quot;ac9498b64ea51b803080111449b1d2c7&quot; &quot;b1d77def4b514e2095386e4e7e4d4b7b&quot;
+[125] &quot;b3d3c23568eb0ed21612dbe18dfc59c5&quot; &quot;b548a3a186c5b282c8d4d1d352c8b3fb&quot;
+[127] &quot;b550b3923185a399ca98b8c172a149c4&quot; &quot;b76e34a3fcf68741f419b0fa975bf3d8&quot;
+[129] &quot;b8bd55b5de886aec7cd7b28a9fdd0af0&quot; &quot;bac5b212642080ec57d1020785e7f2c8&quot;
+[131] &quot;bb1fa936cbaf57b65825937a0b9c2fee&quot; &quot;bdbbcb4ce9b913db06623d0c147efc65&quot;
+[133] &quot;c1cc9cbf657f661151d3555cc05d4ad9&quot; &quot;c1ff3c61441d75fb4b40989ff1275d7a&quot;
+[135] &quot;c3fc152edeed8b2cdb5bf37fca78a8ae&quot; &quot;c4153421093afabf6cee08a68d639238&quot;
+[137] &quot;c56c020be3cba530f6f446c33b645b22&quot; &quot;c65271856d6e127599f13510096444b3&quot;
+[139] &quot;c6a5cf3d6ae2f36295ae5703476453c0&quot; &quot;c7087b712925a469bbd843f76f6c87ec&quot;
+[141] &quot;c781f4a258bf3e7a9b9c8bd2d2b6de17&quot; &quot;c79d12cb8cff9a392838b9935b491a88&quot;
+[143] &quot;c8c21763f814d2f4e9011d4a995a17e4&quot; &quot;c8d4125a4f89b64a58b7a6988282d99a&quot;
+[145] &quot;c969c4d42f6591c4ebf1e9c800586dfd&quot; &quot;c97423030bd9c00f54f11207f3c8c383&quot;
+[147] &quot;ca8bc08b3a8d4bd17776a19962356504&quot; &quot;ce08a8103612ba96e0ffd81d9746aeca&quot;
+[149] &quot;cf1bb99a2f24ca52648ccb1edfb71054&quot; &quot;cf8aaa1f0452956bfc3d7dbc9a97ccf9&quot;
+[151] &quot;d09407789335c06735a18b0c8b5bf39d&quot; &quot;d0d7e9b0ecfc2c0afe05ccde0d96f074&quot;
+[153] &quot;d0f75df6ce668a1e9fa17b5090d0a0f1&quot; &quot;d13d58ba1ed590c8f38cc3e077b23d18&quot;
+[155] &quot;d1accee563012bbead0ca63e293ecdd0&quot; &quot;d40456294522505af11863575118c7d2&quot;
+[157] &quot;d43872f9c23f4ce38ab9d0b0bbd17d6e&quot; &quot;d49864dcdc60e4568501c2fd0746f9c3&quot;
+[159] &quot;d690ca8385e6d9f1e76c77465a711c8e&quot; &quot;d6a6abd9111da4515a9db8b8bca19468&quot;
+[161] &quot;d6dfae72cc38bcc8c9a76c8014d33f90&quot; &quot;d7215aeda8f8b82d323e1c19c5da9d4d&quot;
+[163] &quot;d9db65b41b685fb42430faf6f4be3234&quot; &quot;dab17a0ff586ac34ab111cd61edae1b8&quot;
+[165] &quot;db575a101bf511c51cbfce02fab5590e&quot; &quot;dc74fb10d76cf6a0e28c1d98ece4e88f&quot;
+[167] &quot;ddb994b19d1cd9fb3c17f479a59d089c&quot; &quot;de3309b4e6901448d835566ab9fd13d3&quot;
+[169] &quot;e0755244945c1252397bdec917502fa5&quot; &quot;e2490b7e87118d1e7a1b3c6a82dc4d66&quot;
+[171] &quot;e3ca7754b02c2dd471106d15f2bbec10&quot; &quot;e400bc7e1ee4cb315669de1453e509af&quot;
+[173] &quot;e47fd3f2415fc71c35fc0ec900b3a339&quot; &quot;e4c1d0767b1b20df4371616616bd077a&quot;
+[175] &quot;e8ef94d611c3b2e1173646ef5e2ddc3f&quot; &quot;eb2b4686544db99803ba7c5ce3407d30&quot;
+[177] &quot;ec40e68cea70f0d58a521a25eb5db4be&quot; &quot;ee591f482f5dc3b2e2b51eac93b5a503&quot;
+[179] &quot;eee60cb55821c8fc9dbfc96fa9de4f66&quot; &quot;f27cd2bfcd2866cb984a9b2a001a873c&quot;
+[181] &quot;f31b62ab57ba501e5186cfb98825bd3d&quot; &quot;f340df98d5480e3e7b46bb3cde2b84b5&quot;
+[183] &quot;f379fd939266c0e29b454be6651999d3&quot; &quot;f512bddb0cdb43e1a37471d12d392cef&quot;
+[185] &quot;f5b9b482f41018a1724c4a2228a61bf6&quot; &quot;f5ebb0d6f1d69c7c79950564fee61533&quot;
+[187] &quot;f6f93d4d9a0facd9fd87d3e1f628e818&quot; &quot;f759435d526c1c954030266ab796d4d5&quot;
+[189] &quot;f888d331f12a8a406a1865d99801c699&quot; &quot;fa0b6ae61257a753d7132fa2cdd1ded7&quot;
+[191] &quot;ff68295fc87c2f7458f62c2a4427ec51&quot;</code></pre>
+<pre class="r"><code>print(length(unique(i$anon_ID)))</code></pre>
+<pre><code>[1] 191</code></pre>
+<pre class="r"><code>print(length(ids$anon_ID))</code></pre>
+<pre><code>[1] 191</code></pre>
+<pre class="r"><code>print(length(I))</code></pre>
+<pre><code>[1] 191</code></pre>
+<pre class="r"><code>assert_that(all(i$ID %in% ids$ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>assert_that(all(i$anon_ID %in% ids$anon_ID))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>i &lt;- ungroup(i)</code></pre>
+</div>
+<div id="participants-df" class="section level1" number="6">
+<h1><span class="header-section-number">6</span> Participants df</h1>
+<pre class="r"><code>participants &lt;- participants %&gt;%
+  ungroup %&gt;%
+  dplyr::select(
+    anon_ID,
+    patient_freq,
+    years_in_dermoscopy,
+    gender,
+    age,
+    profession,
+    position,
+    environment
+  ) %&gt;%
+  type_convert()</code></pre>
+</div>
+<div id="experience-index" class="section level1" number="7">
+<h1><span class="header-section-number">7</span> Experience index</h1>
+<pre class="r"><code># create experience index based on years in dermoscopy and patient frequency
+
+# create the percentile ranks
+participants &lt;- participants %&gt;%
+  mutate(
+    years_in_dermoscopy_prank = percent_rank(years_in_dermoscopy),
+    patient_freq_prank = percent_rank(patient_freq),
+    .after = anon_ID
+  ) %&gt;%
+  assert(within_bounds(0, 1),
+         years_in_dermoscopy_prank,
+         patient_freq_prank)
+
+validate_that(all(!is.na(participants$patient_freq_prank)))</code></pre>
+<pre><code>[1] TRUE</code></pre>
+<pre class="r"><code>validate_that(all(!is.na(participants$years_in_dermoscopy_prank)))</code></pre>
+<pre><code>[1] &quot;Elements 29 of !is.na(participants$years_in_dermoscopy_prank) are not true&quot;</code></pre>
+<pre class="r"><code># one NA in `years_in_dermoscopy_prank`
+
+# check for correlation between years in dermoscopy and patient frequency
+# from the updated pre-reg: 
+# &gt;  If the two variables do not correlate at least moderately, we will use only the variable that is more predictive of performance in the control group. 
+
+
+# Spearman correlations between years in dermoscopy and patient frequency
+cor.test(participants$years_in_dermoscopy,
+         participants$patient_freq,
+         method = &quot;spearman&quot;)</code></pre>
+<pre><code>Warning in cor.test.default(participants$years_in_dermoscopy,
+participants$patient_freq, : Cannot compute exact p-value with ties</code></pre>
+<pre><code>
+    Spearman&#39;s rank correlation rho
+
+data:  participants$years_in_dermoscopy and participants$patient_freq
+S = 566163, p-value = 1.125e-13
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.5047277 </code></pre>
+<pre class="r"><code>cor.test(participants$years_in_dermoscopy_prank,
+         participants$patient_freq_prank,
+         method = &quot;spearman&quot;)</code></pre>
+<pre><code>Warning in cor.test.default(participants$years_in_dermoscopy_prank,
+participants$patient_freq_prank, : Cannot compute exact p-value with ties</code></pre>
+<pre><code>
+    Spearman&#39;s rank correlation rho
+
+data:  participants$years_in_dermoscopy_prank and participants$patient_freq_prank
+S = 566163, p-value = 1.125e-13
+alternative hypothesis: true rho is not equal to 0
+sample estimates:
+      rho 
+0.5047277 </code></pre>
+<pre class="r"><code># should be (roughly) the same based on the raw values and the percentile ranks
+# (up to maybe some technical details, such as how ties are handled).
+
+# -&gt; moderate correlation, so we can create an experience index
+
+
+# calculate experience index
+participants &lt;- participants %&gt;%
+  rowwise() %&gt;%
+  mutate(experience = mean(c_across(
+    c(&quot;years_in_dermoscopy_prank&quot;, &quot;patient_freq_prank&quot;)
+  ), na.rm = TRUE),
+  .after = anon_ID)
+#View(participants)</code></pre>
+</div>
+<div id="combine-enrich" class="section level1" number="8">
+<h1><span class="header-section-number">8</span> Combine &amp;
+enrich</h1>
+<pre class="r"><code># ensure that the set of IDs is identical
+trials |&gt; 
+  anti_join(participants, by = &quot;anon_ID&quot;) |&gt; 
+  nrow() |&gt; 
+  expect_equal(0)
+
+participants |&gt;
+  anti_join(trials, by = &quot;anon_ID&quot;) |&gt; 
+  nrow() |&gt; 
+  expect_equal(0)
+
+trials_participants &lt;- inner_join(trials, participants, by = &quot;anon_ID&quot;) |&gt; 
+  type_convert()
+glimpse(trials_participants)</code></pre>
+<pre><code>Rows: 13,387
+Columns: 25
+$ ID                        &lt;dbl&gt; 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,…
+$ stimuli                   &lt;dbl&gt; 152, 152, 158, 158, 109, 109, 116, 116, 144,…
+$ anon_ID                   &lt;chr&gt; &quot;c4153421093afabf6cee08a68d639238&quot;, &quot;b550b39…
+$ class                     &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+$ acc_zalaudek              &lt;dbl&gt; 0.9347826, 0.9347826, 0.8666667, 0.8666667, …
+$ set                       &lt;dbl&gt; 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…
+$ diagnosis_rt              &lt;dbl&gt; 1.167, 1.713, 0.921, 3.042, 0.852, 4.219, 0.…
+$ conf                      &lt;dbl&gt; 0.5, 0.8, 0.5, 0.8, 0.5, 0.8, 0.5, 0.7, 0.5,…
+$ conf_rt                   &lt;dbl&gt; 0.785, 1.281, 0.515, 0.682, 0.483, 1.171, 0.…
+$ timeout                   &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+$ is_fullscreen             &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+$ diagnosis                 &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+$ index                     &lt;int&gt; 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18,…
+$ tau                       &lt;fct&gt; 5s, 5s, 5s, 5s, 5s, 5s, 5s, 5s, 5s, 5s, 5s, …
+$ timeout_old               &lt;lgl&gt; FALSE, FALSE, FALSE, FALSE, FALSE, FALSE, FA…
+$ experience                &lt;dbl&gt; 0.0000000, 0.1979393, 0.0000000, 0.1979393, …
+$ years_in_dermoscopy_prank &lt;dbl&gt; 0.0000000, 0.2169312, 0.0000000, 0.2169312, …
+$ patient_freq_prank        &lt;dbl&gt; 0.0000000, 0.1789474, 0.0000000, 0.1789474, …
+$ patient_freq              &lt;int&gt; 0, 10, 0, 10, 0, 10, 0, 10, 0, 10, 0, 10, 0,…
+$ years_in_dermoscopy       &lt;dbl&gt; 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0, 2, 0,…
+$ gender                    &lt;chr&gt; &quot;male&quot;, &quot;male&quot;, &quot;male&quot;, &quot;male&quot;, &quot;male&quot;, &quot;mal…
+$ age                       &lt;int&gt; 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, 68, …
+$ profession                &lt;chr&gt; &quot;Dermatologist&quot;, &quot;Dermatologist&quot;, &quot;Dermatolo…
+$ position                  &lt;chr&gt; &quot;Board-certified dermatologist&quot;, &quot;Board-cert…
+$ environment               &lt;chr&gt; &quot;Private practice&quot;, &quot;Private practice&quot;, &quot;Pri…</code></pre>
+<pre class="r"><code># Re-arrange &amp; rename variables
+trials_participants &lt;- trials_participants |&gt; 
+  select(
+    id = anon_ID,
+    tau,
+    item_id = stimuli,
+    item_position = index,
+    acc_zalaudek, 
+    class,
+    diagnosis,
+    diagnosis_rt,
+    conf,
+    conf_rt,
+    timeout,
+    is_fullscreen,
+    experience,
+    ys_dermoscopy = years_in_dermoscopy,
+    ys_dermoscopy_pr = years_in_dermoscopy_prank,
+    patient_freq,
+    patient_freq_pr = patient_freq_prank,
+    profession,
+    position,
+    environment,
+    age,
+    gender
+    )</code></pre>
+<pre class="r"><code>trials_participants &lt;- trials_participants |&gt;
+  mutate(
+    diagnosis_acc = (class == diagnosis),
+    .before = diagnosis
+  ) |&gt; 
+  mutate(
+    # 0.5-center the experience index as preregistered
+    experience_c = experience - 0.5,
+    .after = experience
+  ) |&gt; 
+  mutate(
+    # create numeric response variable (with 0 as lower boundary and 1 as upper boundary)
+    diagnosis_num = as.numeric(diagnosis),
+    .after = diagnosis
+  ) |&gt; 
+  mutate(
+    # recode as proportion who misdiagnosed a case
+    item_diff = 1 - acc_zalaudek,
+    .after = acc_zalaudek
+  ) |&gt; 
+  select(-acc_zalaudek) |&gt; 
+  mutate(
+    # mean center
+    item_diff_c = item_diff - mean(item_diff, na.rm = TRUE),
+    .after = item_diff
+  )
+
+
+# contrast code class
+contrasts(trials_participants$class) # before recoding</code></pre>
+<pre><code>      TRUE
+FALSE    0
+TRUE     1</code></pre>
+<pre class="r"><code>contrasts(trials_participants$class) &lt;- -contr.sum(2, contrasts = TRUE, sparse = FALSE) / 2
+contrasts(trials_participants$class) # after recoding</code></pre>
+<pre><code>      [,1]
+FALSE -0.5
+TRUE   0.5</code></pre>
+</div>
+<div id="export-data" class="section level1" number="9">
+<h1><span class="header-section-number">9</span> Export data</h1>
+<pre class="r"><code># This is the fixed subset of 20% participants
+subset_IDs &lt;- c(
+  &quot;cf1bb99a2f24ca52648ccb1edfb71054&quot;,
+  &quot;5bfc74d3a890bd91e69955cd6a29ae06&quot;,
+  &quot;5bd4773fde634156be50fcc4cd2fd340&quot;,
+  &quot;d9db65b41b685fb42430faf6f4be3234&quot;,
+  &quot;eee60cb55821c8fc9dbfc96fa9de4f66&quot;,
+  &quot;4f5c9a02ebd38b58bf216339993cf5ca&quot;,
+  &quot;d7215aeda8f8b82d323e1c19c5da9d4d&quot;,
+  &quot;68400caa73212e65709a737f561e3cd3&quot;,
+  &quot;d43872f9c23f4ce38ab9d0b0bbd17d6e&quot;,
+  &quot;bdbbcb4ce9b913db06623d0c147efc65&quot;,
+  &quot;9c6ce1c9186ba2f4c0230f6cb9ca2f24&quot;,
+  &quot;d690ca8385e6d9f1e76c77465a711c8e&quot;,
+  &quot;cf8aaa1f0452956bfc3d7dbc9a97ccf9&quot;,
+  &quot;9a687d5b82ba4d9a6e020e51af48d731&quot;,
+  &quot;998b2ffcf724227ed428b642726cc92d&quot;,
+  &quot;dab17a0ff586ac34ab111cd61edae1b8&quot;,
+  &quot;c79d12cb8cff9a392838b9935b491a88&quot;,
+  &quot;d40456294522505af11863575118c7d2&quot;,
+  &quot;c3fc152edeed8b2cdb5bf37fca78a8ae&quot;,
+  &quot;f379fd939266c0e29b454be6651999d3&quot;,
+  &quot;626613088bb3103279e4ea3ed5e4c0ae&quot;,
+  &quot;4c02b34763ef8190ae9c56f8f611c20b&quot;,
+  &quot;1a6b61bef7eacd4455967aab13797e4a&quot;,
+  &quot;f27cd2bfcd2866cb984a9b2a001a873c&quot;,
+  &quot;5ee0271e775258ac6137cc272f50f934&quot;,
+  &quot;357ee8381a4566d0df8010d674ce51f4&quot;,
+  &quot;68ad26ae786211c4edb20a11715bfac6&quot;,
+  &quot;6021a80ba04bcf3c39f66f531862b399&quot;,
+  &quot;5dc0097e389526b39ac89e2be9cb4b6b&quot;,
+  &quot;de3309b4e6901448d835566ab9fd13d3&quot;,
+  &quot;00547c545386776accc10cd401a1a844&quot;,
+  &quot;e47fd3f2415fc71c35fc0ec900b3a339&quot;,
+  &quot;7e23949d6bce782c64c8b52a76a45a97&quot;,
+  &quot;688fcaa7e0958724d6ebf80556316ee2&quot;,
+  &quot;373bd399721954385ca58f2a2940c307&quot;,
+  &quot;6ced99c15514e783bdbb5f569ebdb079&quot;
+)</code></pre>
+<pre class="r"><code>### export processed data
+
+# comment out this line below for final analyses
+trials_participants &lt;- filter(trials_participants, id %in% subset_IDs)
+
+write_tsv(trials_participants, here(&quot;output/data/dat.tsv&quot;))
+write_rds(trials_participants, here(&quot;output/data/dat.rds&quot;), compress = &quot;gz&quot;)</code></pre>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>devtools::session_info()</code></pre>
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.4.2 (2024-10-31)
+ os       macOS Sequoia 15.4.1
+ system   aarch64, darwin20
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       Europe/Berlin
+ date     2025-08-01
+ pandoc   3.2 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
+ quarto   1.5.57 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ package        * version  date (UTC) lib source
+ abind            1.4-8    2024-09-12 [1] CRAN (R 4.4.1)
+ arrayhelpers     1.1-0    2020-02-04 [1] CRAN (R 4.4.0)
+ assertr        * 3.0.1    2023-11-23 [1] CRAN (R 4.4.0)
+ assertthat     * 0.2.1    2019-03-21 [1] CRAN (R 4.4.1)
+ backports        1.5.0    2024-05-23 [1] CRAN (R 4.4.1)
+ bayesplot        1.13.0   2025-06-18 [1] CRAN (R 4.4.1)
+ bit              4.6.0    2025-03-06 [1] CRAN (R 4.4.1)
+ bit64            4.6.0-1  2025-01-16 [1] CRAN (R 4.4.1)
+ bridgesampling   1.1-2    2021-04-16 [1] CRAN (R 4.4.0)
+ brio             1.1.5    2024-04-24 [1] CRAN (R 4.4.1)
+ brms           * 2.22.0   2024-09-23 [1] CRAN (R 4.4.1)
+ Brobdingnag      1.2-9    2022-10-19 [1] CRAN (R 4.4.0)
+ bslib            0.9.0    2025-01-30 [1] CRAN (R 4.4.1)
+ cachem           1.1.0    2024-05-16 [1] CRAN (R 4.4.0)
+ callr            3.7.6    2024-03-25 [1] CRAN (R 4.4.0)
+ cellranger       1.1.0    2016-07-27 [1] CRAN (R 4.4.0)
+ checkmate        2.3.2    2024-07-29 [1] CRAN (R 4.4.0)
+ cli              3.6.5    2025-04-23 [1] CRAN (R 4.4.1)
+ coda             0.19-4.1 2024-01-31 [1] CRAN (R 4.4.1)
+ cowplot        * 1.2.0    2025-07-07 [1] CRAN (R 4.4.1)
+ crayon           1.5.3    2024-06-20 [1] CRAN (R 4.4.1)
+ desc             1.4.3    2023-12-10 [1] CRAN (R 4.4.1)
+ devtools         2.4.5    2022-10-11 [1] CRAN (R 4.4.0)
+ digest           0.6.37   2024-08-19 [1] CRAN (R 4.4.1)
+ distributional   0.5.0    2024-09-17 [1] CRAN (R 4.4.1)
+ dplyr          * 1.1.4    2023-11-17 [1] CRAN (R 4.4.0)
+ ellipsis         0.3.2    2021-04-29 [1] CRAN (R 4.4.1)
+ evaluate         1.0.4    2025-06-18 [1] CRAN (R 4.4.1)
+ farver           2.1.2    2024-05-13 [1] CRAN (R 4.4.1)
+ fastmap          1.2.0    2024-05-15 [1] CRAN (R 4.4.0)
+ forcats        * 1.0.0    2023-01-29 [1] CRAN (R 4.4.0)
+ fs               1.6.6    2025-04-12 [1] CRAN (R 4.4.1)
+ generics         0.1.4    2025-05-09 [1] CRAN (R 4.4.1)
+ getPass          0.2-4    2023-12-10 [1] CRAN (R 4.4.1)
+ ggdist           3.3.3    2025-04-23 [1] CRAN (R 4.4.1)
+ ggplot2        * 3.5.2    2025-04-09 [1] CRAN (R 4.4.1)
+ git2r            0.36.2   2025-03-29 [1] CRAN (R 4.4.1)
+ glue             1.8.0    2024-09-30 [1] CRAN (R 4.4.1)
+ gtable           0.3.6    2024-10-25 [1] CRAN (R 4.4.1)
+ here           * 1.0.1    2020-12-13 [1] CRAN (R 4.4.1)
+ hms              1.1.3    2023-03-21 [1] CRAN (R 4.4.0)
+ htmltools        0.5.8.1  2024-04-04 [1] CRAN (R 4.4.0)
+ htmlwidgets      1.6.4    2023-12-06 [1] CRAN (R 4.4.0)
+ httpuv           1.6.16   2025-04-16 [1] CRAN (R 4.4.1)
+ httr             1.4.7    2023-08-15 [1] CRAN (R 4.4.0)
+ jquerylib        0.1.4    2021-04-26 [1] CRAN (R 4.4.0)
+ jsonlite         2.0.0    2025-03-27 [1] CRAN (R 4.4.1)
+ knitr            1.50     2025-03-16 [1] CRAN (R 4.4.1)
+ later            1.4.2    2025-04-08 [1] CRAN (R 4.4.1)
+ lattice          0.22-7   2025-04-02 [1] CRAN (R 4.4.1)
+ lifecycle        1.0.4    2023-11-07 [1] CRAN (R 4.4.0)
+ loo              2.8.0    2024-07-03 [1] CRAN (R 4.4.0)
+ lubridate      * 1.9.4    2024-12-08 [1] CRAN (R 4.4.1)
+ magrittr         2.0.3    2022-03-30 [1] CRAN (R 4.4.0)
+ Matrix           1.7-3    2025-03-11 [1] CRAN (R 4.4.1)
+ matrixStats      1.5.0    2025-01-07 [1] CRAN (R 4.4.1)
+ memoise          2.0.1    2021-11-26 [1] CRAN (R 4.4.0)
+ mime             0.13     2025-03-17 [1] CRAN (R 4.4.1)
+ miniUI           0.1.2    2025-04-17 [1] CRAN (R 4.4.1)
+ mvtnorm          1.3-3    2025-01-10 [1] CRAN (R 4.4.1)
+ nlme             3.1-168  2025-03-31 [1] CRAN (R 4.4.1)
+ pacman         * 0.5.1    2019-03-11 [1] CRAN (R 4.4.0)
+ pillar           1.11.0   2025-07-04 [1] CRAN (R 4.4.1)
+ pkgbuild         1.4.8    2025-05-26 [1] CRAN (R 4.4.1)
+ pkgconfig        2.0.3    2019-09-22 [1] CRAN (R 4.4.1)
+ pkgload          1.4.0    2024-06-28 [1] CRAN (R 4.4.0)
+ posterior        1.6.1    2025-02-27 [1] CRAN (R 4.4.1)
+ processx         3.8.6    2025-02-21 [1] CRAN (R 4.4.1)
+ profvis          0.4.0    2024-09-20 [1] CRAN (R 4.4.1)
+ promises         1.3.3    2025-05-29 [1] CRAN (R 4.4.1)
+ ps               1.9.1    2025-04-12 [1] CRAN (R 4.4.1)
+ purrr          * 1.1.0    2025-07-10 [1] CRAN (R 4.4.1)
+ R6               2.6.1    2025-02-15 [1] CRAN (R 4.4.1)
+ RColorBrewer     1.1-3    2022-04-03 [1] CRAN (R 4.4.1)
+ Rcpp           * 1.1.0    2025-07-02 [1] CRAN (R 4.4.1)
+ RcppParallel     5.1.10   2025-01-24 [1] CRAN (R 4.4.1)
+ readr          * 2.1.5    2024-01-10 [1] CRAN (R 4.4.0)
+ readxl         * 1.4.5    2025-03-07 [1] CRAN (R 4.4.1)
+ remotes          2.5.0    2024-03-17 [1] CRAN (R 4.4.1)
+ rlang            1.1.6    2025-04-11 [1] CRAN (R 4.4.1)
+ rmarkdown        2.29     2024-11-04 [1] CRAN (R 4.4.1)
+ rprojroot        2.1.0    2025-07-12 [1] CRAN (R 4.4.1)
+ rstantools       2.4.0    2024-01-31 [1] CRAN (R 4.4.1)
+ rstudioapi       0.17.1   2024-10-22 [1] CRAN (R 4.4.1)
+ RWiener        * 1.3-3    2020-05-04 [1] CRAN (R 4.4.0)
+ sass             0.4.10   2025-04-11 [1] CRAN (R 4.4.1)
+ scales           1.4.0    2025-04-24 [1] CRAN (R 4.4.1)
+ sessioninfo    * 1.2.3    2025-02-05 [1] CRAN (R 4.4.1)
+ shiny            1.11.1   2025-07-03 [1] CRAN (R 4.4.1)
+ stringi          1.8.7    2025-03-27 [1] CRAN (R 4.4.1)
+ stringr        * 1.5.1    2023-11-14 [1] CRAN (R 4.4.0)
+ svUnit           1.0.6    2021-04-19 [1] CRAN (R 4.4.1)
+ tensorA          0.36.2.1 2023-12-13 [1] CRAN (R 4.4.1)
+ testthat       * 3.2.3    2025-01-13 [1] CRAN (R 4.4.1)
+ tibble         * 3.3.0    2025-06-08 [1] CRAN (R 4.4.1)
+ tidybayes      * 3.0.7    2024-09-15 [1] CRAN (R 4.4.1)
+ tidyr          * 1.3.1    2024-01-24 [1] CRAN (R 4.4.1)
+ tidyselect       1.2.1    2024-03-11 [1] CRAN (R 4.4.0)
+ tidyverse      * 2.0.0    2023-02-22 [1] CRAN (R 4.4.0)
+ timechange       0.3.0    2024-01-18 [1] CRAN (R 4.4.1)
+ tzdb             0.5.0    2025-03-15 [1] CRAN (R 4.4.1)
+ urlchecker       1.0.1    2021-11-30 [1] CRAN (R 4.4.1)
+ usethis          3.1.0    2024-11-26 [1] CRAN (R 4.4.1)
+ utf8             1.2.6    2025-06-08 [1] CRAN (R 4.4.1)
+ vctrs            0.6.5    2023-12-01 [1] CRAN (R 4.4.0)
+ vroom            1.6.5    2023-12-05 [1] CRAN (R 4.4.0)
+ whisker          0.4.1    2022-12-05 [1] CRAN (R 4.4.1)
+ withr            3.0.2    2024-10-28 [1] CRAN (R 4.4.1)
+ workflowr      * 1.7.1    2023-08-23 [1] CRAN (R 4.4.0)
+ xfun             0.52     2025-04-02 [1] CRAN (R 4.4.1)
+ xtable           1.8-4    2019-04-21 [1] CRAN (R 4.4.1)
+ yaml             2.3.10   2024-07-26 [1] CRAN (R 4.4.0)
+
+ [1] /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library
+ * ── Packages attached to the search path.
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

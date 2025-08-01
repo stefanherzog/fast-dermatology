@@ -1,0 +1,1399 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+
+
+<title>Modeling discrimination ability and evidence accumulation of dermatologists under time pressure</title>
+
+<script src="site_libs/header-attrs-2.29/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cosmo.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<script src="site_libs/navigation-1.1/codefolding.js"></script>
+<link href="site_libs/highlightjs-9.12.0/textmate.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<link rel="icon" href="https://github.com/workflowr/workflowr-assets/raw/main/img/reproducible.png">
+<!-- Add a small amount of space between sections. -->
+<style type="text/css">
+div.section {
+  padding-top: 12px;
+}
+</style>
+
+
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+<style type="text/css">
+.code-folding-btn { margin-bottom: 4px; }
+</style>
+
+
+
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">Fast dermatology</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="make_data.html">Make data</a>
+</li>
+<li>
+  <a href="models_run.html">Run models</a>
+</li>
+<li>
+  <a href="hypotheses.html">Hypotheses testing</a>
+</li>
+<li>
+  <a href="https://https://arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology">
+    <span class="fa fa-gitlab"></span>
+     
+    Source code
+  </a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+<div class="btn-group pull-right float-right">
+<button type="button" class="btn btn-default btn-xs btn-secondary btn-sm dropdown-toggle" data-toggle="dropdown" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><span>Code</span> <span class="caret"></span></button>
+<ul class="dropdown-menu dropdown-menu-right" style="min-width: 50px;">
+<li><a id="rmd-show-all-code" href="#">Show All Code</a></li>
+<li><a id="rmd-hide-all-code" href="#">Hide All Code</a></li>
+</ul>
+</div>
+
+
+
+<h1 class="title toc-ignore">Modeling discrimination ability and
+evidence accumulation of dermatologists under time pressure</h1>
+
+</div>
+
+
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-report" data-toggle="collapse" data-target="#workflowr-report">
+<span class="glyphicon glyphicon-list" aria-hidden="true"></span>
+workflowr <span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span>
+</button>
+</p>
+<div id="workflowr-report" class="collapse">
+<ul class="nav nav-tabs">
+<li class="active">
+<a data-toggle="tab" href="#summary">Summary</a>
+</li>
+<li>
+<a data-toggle="tab" href="#checks"> Checks <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span>
+</a>
+</li>
+<li>
+<a data-toggle="tab" href="#versions">Past versions</a>
+</li>
+</ul>
+<div class="tab-content">
+<div id="summary" class="tab-pane fade in active">
+<p>
+<strong>Last updated:</strong> 2025-08-01
+</p>
+<p>
+<strong>Checks:</strong> <span
+class="glyphicon glyphicon-ok text-success" aria-hidden="true"></span> 7
+<span class="glyphicon glyphicon-exclamation-sign text-danger"
+aria-hidden="true"></span> 0
+</p>
+<p>
+<strong>Knit directory:</strong> <code>fast-dermatology/</code> <span
+class="glyphicon glyphicon-question-sign" aria-hidden="true"
+title="This is the local directory in which the code in this file was executed.">
+</span>
+</p>
+<p>
+This reproducible <a href="https://rmarkdown.rstudio.com">R Markdown</a>
+analysis was created with <a
+  href="https://github.com/workflowr/workflowr">workflowr</a> (version
+1.7.1). The <em>Checks</em> tab describes the reproducibility checks
+that were applied when the results were created. The <em>Past
+versions</em> tab lists the development history.
+</p>
+<hr>
+</div>
+<div id="checks" class="tab-pane fade">
+<div id="workflowr-checks" class="panel-group">
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRMarkdownfilestronguptodate">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>R Markdown file:</strong> up-to-date
+</a>
+</p>
+</div>
+<div id="strongRMarkdownfilestronguptodate"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great! Since the R Markdown file has been committed to the Git
+repository, you know the exact version of the code that produced these
+results.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongEnvironmentstrongempty">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Environment:</strong> empty </a>
+</p>
+</div>
+<div id="strongEnvironmentstrongempty" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! The global environment was empty. Objects defined in the
+global environment can affect the analysis in your R Markdown file in
+unknown ways. For reproduciblity it’s best to always run the code in an
+empty environment.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSeedstrongcodesetseed20180706code">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Seed:</strong>
+<code>set.seed(20180706)</code> </a>
+</p>
+</div>
+<div id="strongSeedstrongcodesetseed20180706code"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>The command <code>set.seed(20180706)</code> was run prior to running
+the code in the R Markdown file. Setting a seed ensures that any results
+that rely on randomness, e.g. subsampling or permutations, are
+reproducible.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongSessioninformationstrongrecorded">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Session information:</strong>
+recorded </a>
+</p>
+</div>
+<div id="strongSessioninformationstrongrecorded"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Recording the operating system, R version, and package
+versions is critical for reproducibility.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongCachestrongnone">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Cache:</strong> none </a>
+</p>
+</div>
+<div id="strongCachestrongnone" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Nice! There were no cached chunks for this analysis, so you can be
+confident that you successfully produced the results during this
+run.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongFilepathsstrongrelative">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>File paths:</strong> relative </a>
+</p>
+</div>
+<div id="strongFilepathsstrongrelative" class="panel-collapse collapse">
+<div class="panel-body">
+<p>Great job! Using relative paths to the files within your workflowr
+project makes it easier to run your code on other machines.</p>
+</div>
+</div>
+</div>
+<div class="panel panel-default">
+<div class="panel-heading">
+<p class="panel-title">
+<a data-toggle="collapse" data-parent="#workflowr-checks" href="#strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a">
+<span class="glyphicon glyphicon-ok text-success"
+aria-hidden="true"></span> <strong>Repository version:</strong>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>
+</a>
+</p>
+</div>
+<div
+id="strongRepositoryversionstrongahrefhttpsherzogarcgitmpibberlinmpgdecrowdsfastdermatologytree4d5721117a2720da5581a9a4a4c838c97b40ff59targetblank4d57211a"
+class="panel-collapse collapse">
+<div class="panel-body">
+<p>
+Great! You are using Git for version control. Tracking code development
+and connecting the code version to the results is critical for
+reproducibility.
+</p>
+<p>
+The results in this page were generated with repository version
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/tree/4d5721117a2720da5581a9a4a4c838c97b40ff59" target="_blank">4d57211</a>.
+See the <em>Past versions</em> tab to see a history of the changes made
+to the R Markdown and HTML files.
+</p>
+<p>
+Note that you need to be careful to ensure that all relevant files for
+the analysis have been committed to Git prior to generating the results
+(you can use <code>wflow_publish</code> or
+<code>wflow_git_commit</code>). workflowr only checks the R Markdown
+file, but you know if there are other scripts or data files that it
+depends on. Below is the status of the Git repository when the results
+were generated:
+</p>
+<pre><code>
+Ignored files:
+    Ignored:    .DS_Store
+    Ignored:    .Rhistory
+    Ignored:    .Rproj.user/
+    Ignored:    analysis/.DS_Store
+    Ignored:    output/.DS_Store
+    Ignored:    output/models/.DS_Store
+
+Unstaged changes:
+    Modified:   _workflowr.R
+
+</code></pre>
+<p>
+Note that any generated files, e.g. HTML, png, CSS, etc., are not
+included in this status report because it is ok for generated content to
+have uncommitted changes.
+</p>
+</div>
+</div>
+</div>
+</div>
+<hr>
+</div>
+<div id="versions" class="tab-pane fade">
+<p>
+These are the previous versions of the repository in which changes were
+made to the R Markdown (<code>analysis/index.Rmd</code>) and HTML
+(<code>public/index.html</code>) files. If you’ve configured a remote
+Git repository (see <code>?wflow_git_remote</code>), click on the
+hyperlinks in the table below to view the files as they were in that
+past version.
+</p>
+<div class="table-responsive">
+<table class="table table-condensed table-hover">
+<thead>
+<tr>
+<th>
+File
+</th>
+<th>
+Version
+</th>
+<th>
+Author
+</th>
+<th>
+Date
+</th>
+<th>
+Message
+</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4d5721117a2720da5581a9a4a4c838c97b40ff59/public/index.html" target="_blank">4d57211</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-08-01
+</td>
+<td>
+uodate website
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/analysis/index.Rmd" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4f1583d96d8f5cc7152ee88d04cadf9d26117099/public/index.html" target="_blank">4f1583d</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2025-07-30
+</td>
+<td>
+Revert "upload recent ddm_model_main.rds"
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/analysis/index.Rmd" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a8b6189d7ea3090b7f6d351ba35e00ae118a564b/public/index.html" target="_blank">a8b6189</a>
+</td>
+<td>
+Nina Ehmann
+</td>
+<td>
+2025-07-29
+</td>
+<td>
+upload recent ddm_model_main.rds
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/849e547ee72742be7ad3842f3cded6980825855d/analysis/index.Rmd" target="_blank">849e547</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-21
+</td>
+<td>
+Inject contents of <code>REAMDME.md</code> into
+<code>analysis/index.Rmd</code>
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/6c11f67da0b637dcc0a9955c7528113349a1cb71/analysis/index.Rmd" target="_blank">6c11f67</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-10-20
+</td>
+<td>
+add default knitr options in YAML header
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/372962560939ca29605c7aa75c056d7d4a56fb55/public/index.html" target="_blank">3729625</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-20
+</td>
+<td>
+update hypotheses page
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/076be5285940f25fd0abee5c79e34c7c1329bc4f/public/index.html" target="_blank">076be52</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-18
+</td>
+<td>
+update website
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/2a9bb37911b6f4c73463e4caa7cb111e6487d1b9/public/index.html" target="_blank">2a9bb37</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2024-09-16
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/1f53594dbc87cf341ab163d79ff78935a43776e8/analysis/index.Rmd" target="_blank">1f53594</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2023-09-25
+</td>
+<td>
+simplify repo
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/ab6d64cebc9debb0bf44f88a9dba195228dd6ae7/public/index.html" target="_blank">ab6d64c</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2020-12-01
+</td>
+<td>
+Build site.
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/76fd681c2f5e1ffed48878ad35f0c7828a5c0bbc/analysis/index.Rmd" target="_blank">76fd681</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2020-11-30
+</td>
+<td>
+improve: index.Rmd
+</td>
+</tr>
+<tr>
+<td>
+html
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/4e4cb571c071780a1914ca0d883108fbc4f4f74c/public/index.html" target="_blank">4e4cb57</a>
+</td>
+<td>
+Stefan Herzog
+</td>
+<td>
+2020-11-30
+</td>
+<td>
+add HTML files
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/a58090dc4289a1118fda02aaaf5a32a2bdd92df8/analysis/index.Rmd" target="_blank">a58090d</a>
+</td>
+<td>
+Theresa Schmitt
+</td>
+<td>
+2019-01-16
+</td>
+<td>
+tidyup git and add some more documentation
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/b36dda2756a622c527468e52cdef3fc1fa35bf54/analysis/index.Rmd" target="_blank">b36dda2</a>
+</td>
+<td>
+Theresa Schmitt
+</td>
+<td>
+2019-01-14
+</td>
+<td>
+update
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/fcc9e323347188ac22a07e8cbcda90803f15c6ff/analysis/index.Rmd" target="_blank">fcc9e32</a>
+</td>
+<td>
+schmitt
+</td>
+<td>
+2018-07-11
+</td>
+<td>
+merge gone wrong, now manually fixed and added missing files form
+workflowr branch
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/f98446e71641d347b2f5846e70a1859244a25ce3/analysis/index.Rmd" target="_blank">f98446e</a>
+</td>
+<td>
+schmitt
+</td>
+<td>
+2018-07-07
+</td>
+<td>
+Revert "restructure project with workflowr"
+</td>
+</tr>
+<tr>
+<td>
+Rmd
+</td>
+<td>
+<a href="https://herzog@arc-git.mpib-berlin.mpg.de/crowds/fast-dermatology/blob/80f83c83431df73f2cff54bc1cf381c865274bbe/analysis/index.Rmd" target="_blank">80f83c8</a>
+</td>
+<td>
+schmitt
+</td>
+<td>
+2018-07-07
+</td>
+<td>
+restructure project with workflowr
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<hr>
+</div>
+</div>
+</div>
+<div
+id="modeling-discrimination-ability-and-evidence-accumulation-of-dermatologists-under-time-pressure"
+class="section level1" number="1">
+<h1><span class="header-section-number">1</span> Modeling discrimination
+ability and evidence accumulation of dermatologists under time
+pressure</h1>
+<p>This summarizes the R code and analysis plans that have been
+preregistered for analyzing the full data set of the above mentioned
+project.</p>
+</div>
+<div id="overview" class="section level1" number="2">
+<h1><span class="header-section-number">2</span> Overview</h1>
+<table>
+<thead>
+<tr class="header">
+<th align="left">file/folder</th>
+<th align="left">contains</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left"><code>analysis/</code></td>
+<td align="left">Rmd analysis files</td>
+</tr>
+<tr class="even">
+<td align="left"><code>code/</code></td>
+<td align="left">R scripts</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>data/</code></td>
+<td align="left">Raw data</td>
+</tr>
+<tr class="even">
+<td align="left"><code>output/</code></td>
+<td align="left">Processed files (processed data, model files,
+figures)</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>public/</code></td>
+<td align="left">Project webpage</td>
+</tr>
+<tr class="even">
+<td align="left"><code>_workflowr.R</code></td>
+<td align="left">For workflowR management</td>
+</tr>
+<tr class="odd">
+<td align="left"><code>_workflowr.yml</code></td>
+<td align="left">For workflowR management</td>
+</tr>
+<tr class="even">
+<td align="left"><code>fast-dermatology.Rproj</code></td>
+<td align="left">RStudio project file</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="what-has-changed-from-the-initial-preregistration"
+class="section level1" number="3">
+<h1><span class="header-section-number">3</span> What has changed from
+the initial preregistration?</h1>
+<p>On July 23 2018 we uploaded our initial preregistration on OSF (see
+<a href="https://osf.io/kzemr" class="uri">https://osf.io/kzemr</a> and
+<a href="https://osf.io/7cux9"><code>prereg1.pdf</code></a>).</p>
+<p>On September 20 2023 we registered an addendum on OSF. In short, the
+addendum said the following (see <a href="https://osf.io/s2bjk"
+class="uri">https://osf.io/s2bjk</a> for the full addendum): Due to the
+complexity of our planned analyses, we have decided to modify our
+preregistration approach. Instead of specifying exact model details
+beforehand, we will use data partitioning and a holdout sample strategy
+(see <a href="https://doi.org/10.31234/osf.io/bwr48">Srivastava,
+2018</a>). We will create a stratified random subsample of 20% of
+participants as an exploration dataset, develop our full analysis
+pipeline based on this subset, and preregister the complete analysis
+code. We will then apply this preregistered analysis to the full
+dataset, pooling the exploration and holdout samples. If challenged, we
+are open to re-running the analysis on just the holdout dataset. We will
+document any deviations from the preregistered analysis and consider
+robustness checks or multiverse analysis if substantial changes are
+needed.</p>
+<p>In this repository we implement this full analysis pipeline. The code
+preregistered here has been developed on a subset of 20% of the
+processed participant data, but before seeing the full data. By that we
+follow a data partitioning approach as described in <a
+href="https://doi.org/10.31234/osf.io/bwr48">Srivastava (2018)</a>.
+While we, for the majority of the choices, follow the initial
+preregistration, we have made a number of changes in this
+preregistration that have partly been informed by the above mentioned
+subset of the data. We plan to apply this preregistered code to the full
+data set, and will only make changes where necessary or where we as a
+team consider them justified. Any changes to the preregistered code will
+be documented using a git-diff of the initial preregistration code and
+the final code. We will provide explanations for each substantive
+change, including the rationale behind the modification and its
+potential impact on the results.</p>
+<p>Below follows an overview of the specific changes made in this
+preregistration, compared to the initial preregistration:</p>
+<div id="specific-r-code" class="section level2" number="3.1">
+<h2><span class="header-section-number">3.1</span> 1. Specific R
+code</h2>
+<p>We have developed specific R code for formatting and transforming the
+data, running the models, and hypotheses testing (see mostly the <a
+href="/analysis"><code>analysis/</code></a> folder).</p>
+</div>
+<div id="hypotheses" class="section level2" number="3.2">
+<h2><span class="header-section-number">3.2</span> 2. Hypotheses</h2>
+<p>In the document <a
+href="/analysis/hypotheses.Rmd"><code>hypotheses.Rmd</code></a>, we have
+specified precisely:</p>
+<ol style="list-style-type: lower-alpha">
+<li>our general approach,</li>
+<li>what sub-parts each hypothesis consists of,</li>
+<li>how each sub-hypothesis will be tested in R,</li>
+<li>how the posterior distribution could be plotted.</li>
+</ol>
+<p>While the variables <strong>Experience</strong> and <strong>Case
+difficulty</strong> were already planned to be treated continuously in
+the initial preregistration, a binary wording (e.g., experts/novices)
+was used inside the hypotheses for ease of interpretation. We now
+consider a continuous description of the variables (e.g., more/less
+experienced) to be more precise and thus changed some already existing
+hypotheses with respect to their wording.</p>
+<p>We have added a number of additional hypotheses to look at some
+aspects of the data in more detail. Thus, the numbering of the already
+existing hypothesis has changed. When referring to a numbered hypothesis
+(e.g., H5), we mean the hypothesis as it is described in the <a
+href="/analysis/hypotheses.Rmd"><code>hypotheses.Rmd</code></a> file and
+<em>not</em> the number of the hypothesis in the old
+preregistration.</p>
+<p>What exactly have we changed about the hypotheses? (For further
+details, see the <a
+href="/analysis/hypotheses.Rmd"><code>hypotheses.Rmd</code></a>
+file.)</p>
+<ul>
+<li>We have added H1: “Decrease in accuracy under (high) time
+pressure.”</li>
+<li>We have added H2: “Sanity check: Lower accuracy for more difficult
+items.”</li>
+<li>We have added H3: “High time pressure is less detrimental for more
+easy items.”<br />
+</li>
+<li>H4 was H1 in the preregistration from before the data
+collection.</li>
+<li>We have added H5: “Sanity check: Positive interaction between
+experience and difficulty.”</li>
+<li>H6 was H2 in the preregistration from before the data
+collection.</li>
+<li>H7 was H3 in the preregistration from before the data
+collection.</li>
+<li>We have removed which was H4 in the preregistration from before the
+data collection, as we already look at the effects of time pressure
+through the lens of the other hypotheses.</li>
+</ul>
+</div>
+<div id="measure-of-diagnostic-performance" class="section level2"
+number="3.3">
+<h2><span class="header-section-number">3.3</span> 3. Measure of
+diagnostic performance</h2>
+<p>In the initial preregistration, diagnostic performance was proposed
+to be measured by sensitivity, specificity, and balanced accuracy.
+Balanced accuracy is calculated as the average of sensitivity and
+specificity, and (same as both other measures) is dependent on the
+individual choice-threshold. In contrast, the signal detection framework
+allows to distinguish between a measure of bias (the individual
+threshold, also called <span class="math inline">\(c\)</span>) and
+discrimination ability (<span class="math inline">\(d&#39;\)</span>). In
+this framework, discrimination is thus threshold-independent and
+provides a measure of how good a diagnostician is in distinguishing
+signal from noise. Together with the fact that it is elegant to
+implement SDT in a mixed-level regression framework, we therefore
+decided to use discrimination ability as the measure of diagnostic
+performance when testing our hypotheses.</p>
+</div>
+<div id="experience-variable" class="section level2" number="3.4">
+<h2><span class="header-section-number">3.4</span> 4. Experience
+variable</h2>
+<p>In the initial preregistration, we proposed to calculate an
+experience index (<span class="math inline">\(exp\)</span>) for each
+dermatologist by averaging their respective percentile ranks on two
+variables (number of years of experience in dermoscopy and number of
+patients seen by dermoscopy per month during the last 5 years). For the
+case that the two variables would not correlate at least moderately
+(i.e., Spearman correlation <span class="math inline">\(r_s &lt;
+.25\)</span>), we preregistered to run the corresponding analyses
+separately for the two variables.</p>
+<p>We decided on slightly diverging from this approach: If the two
+variables do not correlate at least moderately, we will use only the
+variable that is more predictive of performance in the control
+group.</p>
+</div>
+<div id="case-difficulty" class="section level2" number="3.5">
+<h2><span class="header-section-number">3.5</span> 5. Case
+difficulty</h2>
+<p>According to the initial preregistration, a higher case difficulty is
+akin to a higher predicted probability that an image is going to be
+classified correctly. As this could be considered somewhat
+counter-intuitive, we decided to code case difficulty in the opposite
+direction for ease of interpretation. Thus, higher difficulty values
+would indicate a lower predicted probability to be correctly classified
+(as based on previous data). Note that we use the terms “case
+difficulty” and “item difficulty” interchangeably.</p>
+</div>
+<div id="post-stratification" class="section level2" number="3.6">
+<h2><span class="header-section-number">3.6</span> 6.
+Post-stratification</h2>
+<p>The <em>Harris Interactive Physician Panel</em>, from which the
+participants of the study were sampled, is representative of the general
+U.S. physician population and is continuously authenticated with the <a
+href="https://www.ama-assn.org/about/physician-professional-data/ama-physician-professional-data">American
+Medical Association’s Masterfile</a>. To simplify our analyses we
+decided to refrain from using poststratification weights. We therefore
+also will not compare the statistical models with and without
+poststratification weights.</p>
+</div>
+<div id="modeling-approach" class="section level2" number="3.7">
+<h2><span class="header-section-number">3.7</span> 7. Modeling
+approach</h2>
+<p>As preregistered, our analyses will be performed with Bayesian
+mixed-effects regression models using the R package <a
+href="https://cran.r-project.org/web/packages/brms">brms</a>. After
+developing the R code on 20% of the participants from the full data set,
+we decided on testing the hypotheses with models following the framework
+of signal detection theory (SDT).</p>
+<p>Next to testing the hypothesized effects on accuracy via effects on
+<span class="math inline">\(d&#39;\)</span> in the SDT framework, we
+also plan to explore the effects on the response criterion (<span
+class="math inline">\(c\)</span> or <span
+class="math inline">\(\log(\beta)\)</span>), studying potential decision
+biases as part of the exploratory analyses.</p>
+<p>Further, we will model the data with a drift diffusion model (DDM) to
+get a deeper understanding of what changes in which cognitive parameters
+likely lead to the changes observed within the SDT framework. The DDM
+parameters we plan to investigate are mentioned under the “Further
+planned analyses” section in the <a
+href="/analysis/hypotheses.Rmd"><code>hypotheses.Rmd</code></a>
+document.</p>
+<p>For both the DDM and SDT model, we use weakly informative and, for
+the case of the DDM, we also set initialization values to aid model fit.
+The exact model specifications are preregistered and specified in the <a
+href="analysis/models_run.Rmd"><code>models_run.Rmd</code></a> document.
+These model specifications have relatively complex random effect
+structures for participants and stimuli (random intercepts, random
+slopes, and correlation term), which we derived from the design of the
+study and theoretical considerations. If a model does not converge,
+first, we will increase the number of MCMC iterations and see whether
+this resolves the issue. If that does not resolve the issues, we will
+check for degenerate random effects (see <a
+href="https://arxiv.org/abs/1506.04967">Bates et al., 2015</a>) and, if
+there are none or removing them does not help with convergence, we will
+use more informative priors.</p>
+</div>
+<div id="miscellanea" class="section level2" number="3.8">
+<h2><span class="header-section-number">3.8</span> 8. Miscellanea</h2>
+<p>In our original preregistration <a
+href="https://osf.io/7cux9"><code>prereg1.pdf</code></a> we said that
+the time-pressure condition will be contrast coded. To aid the
+interpretability of the model’s coefficients, we decided to use a
+treatment coding where the control condition is the reference level.
+Note that this amounts to only a reparameterization of a model and thus
+does not change any conclusions.</p>
+<br>
+<p>
+<button type="button" class="btn btn-default btn-workflowr btn-workflowr-sessioninfo" data-toggle="collapse" data-target="#workflowr-sessioninfo" style="display: block;">
+<span class="glyphicon glyphicon-wrench" aria-hidden="true"></span>
+Session information
+</button>
+</p>
+<div id="workflowr-sessioninfo" class="collapse">
+<pre class="r"><code>devtools::session_info()</code></pre>
+<pre><code>─ Session info ───────────────────────────────────────────────────────────────
+ setting  value
+ version  R version 4.4.2 (2024-10-31)
+ os       macOS Sequoia 15.4.1
+ system   aarch64, darwin20
+ ui       X11
+ language (EN)
+ collate  en_US.UTF-8
+ ctype    en_US.UTF-8
+ tz       Europe/Berlin
+ date     2025-08-01
+ pandoc   3.2 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/tools/aarch64/ (via rmarkdown)
+ quarto   1.5.57 @ /Applications/RStudio.app/Contents/Resources/app/quarto/bin/quarto
+
+─ Packages ───────────────────────────────────────────────────────────────────
+ package     * version date (UTC) lib source
+ bslib         0.9.0   2025-01-30 [1] CRAN (R 4.4.1)
+ cachem        1.1.0   2024-05-16 [1] CRAN (R 4.4.0)
+ cli           3.6.5   2025-04-23 [1] CRAN (R 4.4.1)
+ devtools      2.4.5   2022-10-11 [1] CRAN (R 4.4.0)
+ digest        0.6.37  2024-08-19 [1] CRAN (R 4.4.1)
+ ellipsis      0.3.2   2021-04-29 [1] CRAN (R 4.4.1)
+ evaluate      1.0.4   2025-06-18 [1] CRAN (R 4.4.1)
+ fastmap       1.2.0   2024-05-15 [1] CRAN (R 4.4.0)
+ fs            1.6.6   2025-04-12 [1] CRAN (R 4.4.1)
+ git2r         0.36.2  2025-03-29 [1] CRAN (R 4.4.1)
+ glue          1.8.0   2024-09-30 [1] CRAN (R 4.4.1)
+ htmltools     0.5.8.1 2024-04-04 [1] CRAN (R 4.4.0)
+ htmlwidgets   1.6.4   2023-12-06 [1] CRAN (R 4.4.0)
+ httpuv        1.6.16  2025-04-16 [1] CRAN (R 4.4.1)
+ jquerylib     0.1.4   2021-04-26 [1] CRAN (R 4.4.0)
+ jsonlite      2.0.0   2025-03-27 [1] CRAN (R 4.4.1)
+ knitr         1.50    2025-03-16 [1] CRAN (R 4.4.1)
+ later         1.4.2   2025-04-08 [1] CRAN (R 4.4.1)
+ lifecycle     1.0.4   2023-11-07 [1] CRAN (R 4.4.0)
+ magrittr      2.0.3   2022-03-30 [1] CRAN (R 4.4.0)
+ memoise       2.0.1   2021-11-26 [1] CRAN (R 4.4.0)
+ mime          0.13    2025-03-17 [1] CRAN (R 4.4.1)
+ miniUI        0.1.2   2025-04-17 [1] CRAN (R 4.4.1)
+ pillar        1.11.0  2025-07-04 [1] CRAN (R 4.4.1)
+ pkgbuild      1.4.8   2025-05-26 [1] CRAN (R 4.4.1)
+ pkgconfig     2.0.3   2019-09-22 [1] CRAN (R 4.4.1)
+ pkgload       1.4.0   2024-06-28 [1] CRAN (R 4.4.0)
+ profvis       0.4.0   2024-09-20 [1] CRAN (R 4.4.1)
+ promises      1.3.3   2025-05-29 [1] CRAN (R 4.4.1)
+ purrr         1.1.0   2025-07-10 [1] CRAN (R 4.4.1)
+ R6            2.6.1   2025-02-15 [1] CRAN (R 4.4.1)
+ Rcpp          1.1.0   2025-07-02 [1] CRAN (R 4.4.1)
+ remotes       2.5.0   2024-03-17 [1] CRAN (R 4.4.1)
+ rlang         1.1.6   2025-04-11 [1] CRAN (R 4.4.1)
+ rmarkdown     2.29    2024-11-04 [1] CRAN (R 4.4.1)
+ rprojroot     2.1.0   2025-07-12 [1] CRAN (R 4.4.1)
+ rstudioapi    0.17.1  2024-10-22 [1] CRAN (R 4.4.1)
+ sass          0.4.10  2025-04-11 [1] CRAN (R 4.4.1)
+ sessioninfo   1.2.3   2025-02-05 [1] CRAN (R 4.4.1)
+ shiny         1.11.1  2025-07-03 [1] CRAN (R 4.4.1)
+ stringi       1.8.7   2025-03-27 [1] CRAN (R 4.4.1)
+ stringr       1.5.1   2023-11-14 [1] CRAN (R 4.4.0)
+ tibble        3.3.0   2025-06-08 [1] CRAN (R 4.4.1)
+ urlchecker    1.0.1   2021-11-30 [1] CRAN (R 4.4.1)
+ usethis       3.1.0   2024-11-26 [1] CRAN (R 4.4.1)
+ vctrs         0.6.5   2023-12-01 [1] CRAN (R 4.4.0)
+ whisker       0.4.1   2022-12-05 [1] CRAN (R 4.4.1)
+ workflowr     1.7.1   2023-08-23 [1] CRAN (R 4.4.0)
+ xfun          0.52    2025-04-02 [1] CRAN (R 4.4.1)
+ xtable        1.8-4   2019-04-21 [1] CRAN (R 4.4.1)
+ yaml          2.3.10  2024-07-26 [1] CRAN (R 4.4.0)
+
+ [1] /Library/Frameworks/R.framework/Versions/4.4-arm64/Resources/library
+
+──────────────────────────────────────────────────────────────────────────────</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+
+<!-- Adjust MathJax settings so that all math formulae are shown using
+TeX fonts only; see
+https://docs.mathjax.org/en/latest/web/configuration.html. This will make
+the presentation more consistent at the cost of the webpage sometimes
+taking slightly longer to load. Note that this only works because the
+footer is added to webpages before the MathJax javascript. -->
+<script type="text/x-mathjax-config">
+  MathJax.Hub.Config({
+    "HTML-CSS": { availableFonts: ["TeX"] }
+  });
+</script>
+
+
+
+
+</div>
+</div>
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+<script>
+$(document).ready(function () {
+  window.initializeCodeFolding("hide" === "show");
+});
+</script>
+
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,172 @@
+---
+title: "Run SDT and DDM models"
+output:
+  workflowr::wflow_html:
+    toc: true
+    code_folding: hide
+    fig_width: 5
+    fig_height: 3.5
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r dependencies, message=FALSE, code=readr::read_lines(here::here("code/_dependencies.R"))}
+source(here::here("code/_dependencies.R"))
+
+```
+
+
+# Load data
+
+```{r load_data}
+data <- read_rds(here("output/data/dat.rds")) 
+
+```
+ 
+ 
+# Run SDT model
+
+to test preregistered hypotheses
+
+```{r sdt_model_main, include=TRUE}
+# Model formula
+sdt_formula_main <- bf(
+  diagnosis_num ~ 1 + class * tau * experience_c * item_diff_c + 
+    (1 + class * item_diff_c | id) + (1 + tau * experience_c | item_id))
+
+sdt_prior_main <- c(
+  prior("student_t(3, 0, 1)", class = "Intercept"),
+  prior("student_t(3, 0, 1)", class = "b"),
+  prior("student_t(3, 0, 1)", class = "sd")
+)
+# heavy-tailed prior (finite mean & variance = 3),
+# so implied priors on d' (difference of two coefficients) and c (–½ sum) are centered at 0,
+# allow typical shifts in the ±0.5–1 range but modest probability to see up to ±3,
+# balancing flexibility with regularization.
+# https://discourse.mc-stan.org/t/why-studentt-3-0-1-for-prior/8102
+
+
+# Run model
+sdt_model_main <- brm(
+  formula = sdt_formula_main,
+  data = data,
+  prior = sdt_prior_main,
+  family = bernoulli(link = "probit"),
+  iter = 4000, 
+  chains = 4,
+  cores = 4,
+  refresh = 200,
+  backend = "cmdstanr",
+  file = "output/models/sdt_model_main",
+  file_refit = "on_change",
+  save_model = here("output/models/sdt_model_main.stan"),
+  control = list(adapt_delta = 0.95),
+  seed = 3141
+)
+summary(sdt_model_main, robust = TRUE)
+capture.output(summary(sdt_model_main, robust = TRUE)) |> 
+  write_lines(here("output/models/sdt_model_main.txt"))
+
+```
+
+ 
+ 
+ 
+# Run DDM
+
+To further investigate processes behind SDT-findings.
+
+```{r ddm_model_main, include=TRUE}
+# Model formula
+ddm_formula_main <- bf(
+  diagnosis_rt |
+    dec(diagnosis_num) ~  1 + class * tau * experience_c * item_diff_c +
+    (1 + class * item_diff_c | id) + 
+    (1 + tau * experience_c | item_id),
+  bs ~ 1 + tau * experience_c + (1 | id),
+  ndt ~ 1 + (1 | id),
+  bias ~ 1 + tau * experience_c + (1 | id)
+)
+
+
+# All DDM parameters are estimated assuming s = 1 (default in brms).
+
+ddm_prior_main <- c(
+  
+  prior("student_t(3, 0, 1)", class = "Intercept"),
+  # drift centered on no bias (in drift), while allowing for divergence
+  
+  set_prior("student_t(3, 0.5, 1)", class = "Intercept", dpar = "bs"),
+  # boundary separation is on log scale, 0.5 corresponds to plausible value of 1.65, while allowing for divergence
+  
+  set_prior("student_t(3, -1.2, 1)", class = "Intercept", dpar = "ndt"),
+  # non-decision time is on log scale, -1.2 corresponds to plausible value of 0.30, usually falls in small range
+  
+  set_prior("student_t(3, 0, 1)", class = "Intercept", dpar = "bias"),
+  # starting point bias is on logit scale, 0 corresponds to 0.5 which is equal to no bias, while allowing for divergence
+  
+  set_prior("student_t(3, 0, 1)", class = "b"),
+  
+  set_prior("student_t(3, 0, 1)", class = "b", dpar = "bs"),
+  
+  set_prior("student_t(3, 0, 1)", class = "b", dpar = "bias"),
+
+  
+  set_prior("student_t(3, 0, 1)", class = "sd"),
+  set_prior("student_t(3, 0, 1)", class = "sd", dpar = "bs"),
+  set_prior("student_t(3, 0, 1)", class = "sd", dpar = "ndt"),
+  set_prior("student_t(3, 0, 1)", class = "sd", dpar = "bias")
+)
+
+
+
+# Set initialization values, improving convergence by avoiding implausible parameter space regions 
+tmp_dat <- make_standata(ddm_formula_main, family = wiener(), data = data)
+
+initfun  <- function() {
+  list(
+    Intercept = rnorm(1), # identity link
+    Intercept_ndt = runif(1, -5, -3), # log scale
+    Intercept_bs = runif(1, -1, 1), # log scale
+    Intercept_bias = runif(1, -0.1, 0.1), # logit scale
+
+    b = array(rep(0, tmp_dat$K - 1)),
+    b_bs = array(rep(0, tmp_dat$K_bs - 1)),
+    b_bias = array(rep(0, tmp_dat$K_bias - 1)),
+
+    sd_1 = array(rep(0.01, tmp_dat$M_1)),
+    sd_2 = array(rep(0.01, tmp_dat$M_2)),
+    sd_3 = array(rep(0.01, tmp_dat$M_3)),
+    sd_4 = array(rep(0.01, tmp_dat$M_4))
+  )
+}
+
+
+# Run model
+ddm_model_main <- brm(
+  formula = ddm_formula_main,
+  data = data,
+  prior = ddm_prior_main,
+  family = wiener(
+    link = "identity",
+    link_bs = "log",
+    link_ndt = "log",
+    link_bias = "logit"
+  ),
+  iter = 4000,
+  chains = 4,
+  cores = 4,
+  refresh = 200,
+  backend = "cmdstanr",
+  file = here("output/models/ddm_model_main"),
+  file_refit = "on_change",
+  save_model = here("output/models/ddm_model_main.stan"),
+  control = list(adapt_delta = 0.95),
+  init = initfun,
+  seed = 3141
+)
+summary(ddm_model_main, robust = TRUE)
+capture.output(summary(ddm_model_main, robust = TRUE)) |> 
+  write_lines(here("output/models/ddm_model_main.txt"))
+
+```
